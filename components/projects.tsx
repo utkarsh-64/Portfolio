@@ -211,10 +211,10 @@ const categories = [
   "All",
   "Data Science",
   "Machine Learning",
-  "Web Development",
+  "Natural Language Processing",
   "Data Analysis",
   "Predictive Analytics",
-  "Medical AI",
+  "Deep Learning",
 ]
 
 export default function Projects() {
