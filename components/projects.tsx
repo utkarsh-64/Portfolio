@@ -26,6 +26,25 @@ const projects = [
     github: "https://github.com/utkarsh-64/Data2Model",
   },
   {
+    "title": "Mental Health Companion - Emotion Aware NLP Chatbot",
+    "description": "An AI-powered mental health chatbot that detects emotions from user text and generates empathetic responses using machine learning and transformer models. The system integrates a Flask backend with HuggingFace models and an interactive frontend to provide supportive conversations, emotion visualization, and therapeutic content recommendations.",
+    "date": "October 2025",
+    "category": "Natural Language Processing",
+    "technologies": ["Python", "Flask", "DistilBERT", "HuggingFace", "JavaScript", "SQLite"],
+    "features": [
+      "Real-time emotion detection across 28+ emotions using NLP models",
+      "Dual model system allowing comparison between DistilBERT and Logistic Regression",
+      "Empathetic response generation using AI and therapeutic templates",
+      "REST API backend built with Flask for chat interactions",
+      "Interactive web interface with emotion visualization",
+      "Audio text-to-speech responses and supportive YouTube recommendations",
+      "Conversation history storage using SQLite"
+    ],
+    "status": "Completed",
+    "link": "https://nlpfrontend2.vercel.app/",
+    "github": "https://github.com/utkarsh-64/NLP_emotion_detection"
+  },
+  {
     title: "Vizquery - Data Explanation Model",
     description:
       "An application for data understanding and visualization with zero coding.",
@@ -91,19 +110,20 @@ const projects = [
     link:"https://loan-management-system.streamlit.app/"
   },
   {
-    title: "BDM Capstone - Coffee Shop Data Analysis",
+    title: "BDM Capstone Data Analysis Project",
     description:
-      "Comprehensive business data analysis project focusing on coffee shop operations, customer behavior, and revenue optimization.",
-    date: "Ongoing",
+      "Comprehensive business data analysis project focusing on shop operations, customer behavior, and revenue optimization.",
+    date: "February 2026",
     category: "Data Analysis",
-    technologies: ["Python", "MySQL", "Tableau", "Pandas"],
+    technologies: ["Pandas", "Tableau", "Excel"],
     features: [
       "Customer behavior analysis",
       "Sales trend identification",
       "Revenue optimization strategies",
       "Interactive business dashboards",
     ],
-    status: "In Progress",
+    status: "Completed",
+    github:"https://github.com/utkarsh-64/BDM-Capstone-Project-IITM",
   },
   // {
   //   title: "Life Expectancy Prediction Using ML",
@@ -134,40 +154,40 @@ const projects = [
     github:"https://github.com/utkarsh-64/Sportans",
     link:"https://sportans.streamlit.app/"
   },
-  {
-    title: "Kyphosis Disease Prediction",
-    description:
-      "Medical AI application for predicting kyphosis disease occurrence using machine learning classification techniques.",
-    date: "May 2024",
-    category: "Medical AI",
-    technologies: ["Python", "Scikit-learn", "XGBoost", "Matplotlib"],
-    features: [
-      "Medical data preprocessing",
-      "Ensemble learning methods",
-      "High-accuracy predictions",
-      "Clinical decision support",
-    ],
-    status: "Completed",
-    github:"https://github.com/utkarsh-64/Kyphosis-Disease-Prediction",
-    //link:""
-  },
-  {
-    title: "Customer Churn Analysis using PySpark",
-    description:
-      "Automated big data processing pipeline for churn prediction and large-scale ETL operations.",
-    date: "February 2024",
-    category: "Data",
-    technologies: ["Apache Spark", "Airflow", "PostgreSQL", "Docker"],
-    features: [
-      "Distributed data handling with PySpark",
-      "Scheduled ETL tasks using Airflow",
-      "Relational data storage with PostgreSQL",
-      "Containerized deployment using Docker",
-    ],
-    status: "Completed",
-    //link: "#",
-    github: "https://github.com/utkarsh-64/Customer-churn-analysis-using-PySpark",
-  },
+  // {
+  //   title: "Kyphosis Disease Prediction",
+  //   description:
+  //     "Medical AI application for predicting kyphosis disease occurrence using machine learning classification techniques.",
+  //   date: "May 2024",
+  //   category: "Medical AI",
+  //   technologies: ["Python", "Scikit-learn", "XGBoost", "Matplotlib"],
+  //   features: [
+  //     "Medical data preprocessing",
+  //     "Ensemble learning methods",
+  //     "High-accuracy predictions",
+  //     "Clinical decision support",
+  //   ],
+  //   status: "Completed",
+  //   github:"https://github.com/utkarsh-64/Kyphosis-Disease-Prediction",
+  //   //link:""
+  // },
+  // {
+  //   title: "Customer Churn Analysis using PySpark",
+  //   description:
+  //     "Automated big data processing pipeline for churn prediction and large-scale ETL operations.",
+  //   date: "February 2024",
+  //   category: "Data",
+  //   technologies: ["Apache Spark", "Airflow", "PostgreSQL", "Docker"],
+  //   features: [
+  //     "Distributed data handling with PySpark",
+  //     "Scheduled ETL tasks using Airflow",
+  //     "Relational data storage with PostgreSQL",
+  //     "Containerized deployment using Docker",
+  //   ],
+  //   status: "Completed",
+  //   //link: "#",
+  //   github: "https://github.com/utkarsh-64/Customer-churn-analysis-using-PySpark",
+  // },
   {
     title: "Health Insurance Amount Prediction",
     description:
