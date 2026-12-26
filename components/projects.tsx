@@ -11,12 +11,108 @@ import {
   Github,
   LineChart,
   MessageCircle,
+  Sparkles,
   type LucideIcon,
 } from "lucide-react"
 import { Chip, Collapse, Cover, Section } from "@/components/section"
 import { cn } from "@/lib/utils"
 
-const projects = [
+type Project = {
+  title: string
+  description: string
+  date: string
+  category: string
+  technologies: string[]
+  features: string[]
+  status: string
+  github?: string
+  link?: string
+}
+
+const projects: Project[] = [
+  {
+    title: "Retirement Planning & Portfolio Optimizer",
+    description:
+      "A financial planning system that uses mathematical optimization and ML to maximize retirement corpus based on user income, lifestyle and risk profile.",
+    date: "March 2026",
+    category: "Machine Learning",
+    technologies: [
+      "Python",
+      "SciPy",
+      "Pandas",
+      "LangChain",
+      "ChromaDB",
+      "Plotly",
+      "Streamlit",
+      "Zerodha API",
+      "AngelOne API",
+      "Flask",
+    ],
+    features: [
+      "Retirement corpus optimization based on income, lifestyle and risk profile",
+      "RAG-based chatbot for personalized guidance",
+      "Real-time portfolio monitoring via Zerodha (Kite Connect) and AngelOne APIs",
+    ],
+    status: "Completed",
+  },
+  {
+    title: "Agentic Data Intelligence System",
+    description:
+      "An agentic system that answers natural language queries by gathering its own data and visualizing the results.",
+    date: "July 2025",
+    category: "Generative AI",
+    technologies: ["Python", "SQL", "BeautifulSoup", "Plotly", "Pandas"],
+    features: [
+      "Autonomous scraping of web sources via BeautifulSoup",
+      "SQL database querying",
+      "Context-aware Plotly visualizations based on query intent",
+    ],
+    status: "Completed",
+  },
+  {
+    title: "Mental Health Companion - Emotion Detection using NLP",
+    description:
+      "An AI-powered mental health chatbot that detects emotions from user text and generates empathetic responses, built on a fine-tuned DistilBERT model that achieves an 89% weighted F1-score.",
+    date: "October 2025",
+    category: "Natural Language Processing",
+    technologies: [
+      "Python",
+      "DistilBERT",
+      "Hugging Face Transformers",
+      "Scikit-learn",
+      "Flask",
+      "NLTK",
+      "Plotly",
+      "JavaScript",
+      "SQLite",
+    ],
+    features: [
+      "Classification of 15+ emotions, fine-tuned on 35K+ text samples",
+      "Dual model system allowing comparison between DistilBERT and Logistic Regression",
+      "Empathetic response generation using AI and therapeutic templates",
+      "Flask REST API pipeline with mood-based Plotly analytics",
+      "Audio text-to-speech responses and a video recommendation module",
+      "Conversation history storage using SQLite",
+    ],
+    status: "Completed",
+    link: "https://nlpfrontend2.vercel.app/",
+    github: "https://github.com/utkarsh-64/NLP_emotion_detection",
+  },
+  {
+    title: "Interactive 3D Complex Objects Generator with MCP Server for Blender",
+    description:
+      "An AI-powered system and MCP server that converts natural language prompts into 3D scenes in Blender.",
+    date: "September 2025",
+    category: "Generative AI",
+    technologies: ["Python", "Blender", "MCP Server", "LLM APIs", "Spatial Positioning Algorithms"],
+    features: [
+      "Natural language prompts to 3D scenes",
+      "Intelligent spatial positioning",
+      "Interactive refinement via MCP-based real-time communication",
+    ],
+    status: "Completed",
+    github: "https://github.com/utkarsh-64/Blender-MCP-Agent",
+  },
   {
     title: "Data2Model - No code ML Model Training Platform",
     description:
@@ -33,25 +129,6 @@ const projects = [
     status: "Completed",
     // link: "#",
     github: "https://github.com/utkarsh-64/Data2Model",
-  },
-  {
-    "title": "Mental Health Companion - Emotion Aware NLP Chatbot",
-    "description": "An AI-powered mental health chatbot that detects emotions from user text and generates empathetic responses using machine learning and transformer models. The system integrates a Flask backend with HuggingFace models and an interactive frontend to provide supportive conversations, emotion visualization, and therapeutic content recommendations.",
-    "date": "October 2025",
-    "category": "Natural Language Processing",
-    "technologies": ["Python", "Flask", "DistilBERT", "HuggingFace", "JavaScript", "SQLite"],
-    "features": [
-      "Real-time emotion detection across 28+ emotions using NLP models",
-      "Dual model system allowing comparison between DistilBERT and Logistic Regression",
-      "Empathetic response generation using AI and therapeutic templates",
-      "REST API backend built with Flask for chat interactions",
-      "Interactive web interface with emotion visualization",
-      "Audio text-to-speech responses and supportive YouTube recommendations",
-      "Conversation history storage using SQLite"
-    ],
-    "status": "Completed",
-    "link": "https://nlpfrontend2.vercel.app/",
-    "github": "https://github.com/utkarsh-64/NLP_emotion_detection"
   },
   {
     title: "Vizquery - Data Explanation Model",
@@ -220,6 +297,7 @@ const projects = [
 const covers: Record<string, { icon: LucideIcon; color: string }> = {
   "Machine Learning": { icon: Brain, color: "#1e3264" },
   "Natural Language Processing": { icon: MessageCircle, color: "#8c1932" },
+  "Generative AI": { icon: Sparkles, color: "#5a3a8a" },
   Vision: { icon: Eye, color: "#7a4a00" },
   "Web Development": { icon: Code, color: "#006450" },
   "Data Analysis": { icon: BarChart3, color: "#503750" },
