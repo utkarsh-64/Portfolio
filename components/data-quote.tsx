@@ -26,7 +26,7 @@ export default function DataQuote() {
   })
 
   return (
-    <section ref={ref} aria-label="A word from Sherlock Holmes" className="relative py-16 sm:py-20">
+    <section ref={ref} aria-label="A word from Sherlock Holmes" className="out-of-night relative py-16 sm:py-20">
       <figure className="mx-auto max-w-7xl px-4 sm:px-6">
         <blockquote className="font-display text-[clamp(1.75rem,5.4vw,4.5rem)] leading-[1.15]">
           <p className="sr-only">Data! Data! Data! I can’t make {endings[0]}</p>
