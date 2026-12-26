@@ -1,11 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { motion, AnimatePresence } from "framer-motion"
-import { BookOpen, Calendar, ExternalLink, ChevronDown, ChevronUp } from "lucide-react"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { BookOpen } from "lucide-react"
+import { Chip, Collapse, Cover, Section } from "@/components/section"
 
 const research = [
   {
@@ -46,117 +43,49 @@ export default function Research() {
   }
 
   return (
-    <section id="research" className="py-12 sm:py-16 lg:py-20 bg-cyber-darker relative">
-      <div className="scanlines" />
-      <div className="container mx-auto responsive-padding">
-        <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-          className="text-center responsive-margin"
-        >
-          <div className="flex items-center justify-center gap-3 mb-4 sm:mb-6">
-            <BookOpen className="w-6 h-6 sm:w-8 sm:h-8 text-neon-magenta animate-pulse" />
-            <h2 className="responsive-heading font-cyber font-black neon-text">Writings.md</h2>
-          </div>
-          <p className="responsive-text text-gray-300 max-w-4xl mx-auto font-mono leading-relaxed">
-            {"// Contributing to academic knowledge through research in"}
-            <br className="hidden sm:block" />
-            {"// autonomous systems and interdisciplinary engineering applications."}
-          </p>
-        </motion.div>
+    <Section
+      id="research"
+      title="Writings"
+      description="Research in autonomous systems and interdisciplinary engineering applications."
+    >
+      <ul className="divide-y divide-border border-y border-border">
+        {research.map((item, index) => {
+          const open = expandedItems.includes(index)
 
-        <div className="max-w-4xl mx-auto space-y-6 sm:space-y-8">
-          {research.map((item, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 50 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: index * 0.2 }}
-              viewport={{ once: true }}
-            >
-              <Card className="cyber-card hover:scale-[1.02] transition-all duration-300">
-                <CardHeader>
-                  <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                    <div className="flex items-start gap-3">
-                      <div className="p-2 bg-neon-magenta/10 border border-neon-magenta/30 rounded-lg neon-glow">
-                        <BookOpen className="w-5 h-5 sm:w-6 sm:h-6 text-neon-magenta" />
-                      </div>
-                      <div className="flex-1">
-                        <h3 className="text-lg sm:text-xl font-bold text-white mb-2 font-cyber">{item.title}</h3>
-                        <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-xs sm:text-sm text-gray-300 font-mono">
-                          <div className="flex items-center gap-1">
-                            <Calendar className="w-3 h-3 sm:w-4 sm:h-4" />
-                            {item.date}
-                          </div>
-                          <Badge variant={item.status === "Published" ? "default" : "secondary"} className="text-xs">
-                            {item.status}
-                          </Badge>
-                          <Badge variant="outline" className="text-xs">
-                            {item.type}
-                          </Badge>
-                        </div>
-                      </div>
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => toggleExpanded(index)}
-                      className="cyber-button self-start md:self-center"
-                    >
-                      {expandedItems.includes(index) ? (
-                        <ChevronUp className="w-4 h-4" />
-                      ) : (
-                        <ChevronDown className="w-4 h-4" />
-                      )}
-                    </Button>
+          return (
+            <li key={item.title} className="flex gap-4 py-6 sm:gap-6">
+              <Cover icon={BookOpen} color="#503750" className="sm:h-24 sm:w-24" />
+              <div className="min-w-0 flex-1">
+                <h3 className="font-bold sm:text-lg">{item.title}</h3>
+                <p className="text-sm text-muted-foreground">
+                  {/* An ongoing piece needs no separate status */}
+                  {[item.type, item.date, item.date !== "Ongoing" && item.status].filter(Boolean).join(" • ")}
+                </p>
+                <p className="mt-3 max-w-2xl text-sm text-muted-foreground">{item.description}</p>
+
+                <Collapse id={`research-${index}`} open={open}>
+                  <p className="max-w-2xl pt-3 text-sm leading-relaxed text-muted-foreground">{item.abstract}</p>
+                  <div className="flex flex-wrap gap-2 pt-4">
+                    {item.keywords.map((keyword) => (
+                      <Chip key={keyword}>{keyword}</Chip>
+                    ))}
                   </div>
-                </CardHeader>
+                </Collapse>
 
-                <CardContent>
-                  <p className="text-gray-300 mb-4 text-sm sm:text-base font-mono">{item.description}</p>
-
-                  <AnimatePresence>
-                    {expandedItems.includes(index) && (
-                      <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: "auto" }}
-                        exit={{ opacity: 0, height: 0 }}
-                        transition={{ duration: 0.3 }}
-                        className="space-y-4"
-                      >
-                        <div className="bg-cyber-light/30 rounded-lg p-3 sm:p-4 border border-neon-cyan/20">
-                          <h4 className="font-semibold text-white mb-2 text-sm sm:text-base font-cyber">Abstract</h4>
-                          <p className="text-xs sm:text-sm text-gray-300 leading-relaxed font-mono">{item.abstract}</p>
-                        </div>
-
-                        <div>
-                          <h4 className="font-semibold text-white mb-2 text-sm sm:text-base font-cyber">Keywords</h4>
-                          <div className="flex flex-wrap gap-2">
-                            {item.keywords.map((keyword, i) => (
-                              <Badge key={i} variant="secondary" className="text-xs">
-                                {keyword}
-                              </Badge>
-                            ))}
-                          </div>
-                        </div>
-
-                        {item.status === "Published" && (
-                          <Button variant="outline" className="cyber-button text-xs sm:text-sm">
-                            <ExternalLink className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />
-                            View Publication
-                          </Button>
-                        )}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </CardContent>
-              </Card>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-    </section>
+                <button
+                  type="button"
+                  aria-expanded={open}
+                  aria-controls={`research-${index}`}
+                  onClick={() => toggleExpanded(index)}
+                  className="mt-3 py-1 text-sm font-bold hover:underline"
+                >
+                  {open ? "Show less" : "Read abstract"}
+                </button>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+    </Section>
   )
 }

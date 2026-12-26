@@ -1,11 +1,17 @@
-import type { Metadata } from 'next'
-import './globals.css'
+import type { Metadata, Viewport } from "next"
+import { Figtree } from "next/font/google"
+import "./globals.css"
 import { Toaster } from "@/components/ui/toaster"
 
+const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree" })
+
 export const metadata: Metadata = {
-  title: 'Portfolio',
-  description: 'Created with v0',
-  generator: 'vercel',
+  title: "Utkarsh Lakhani – AI/ML Student",
+  description: "Portfolio of Utkarsh Lakhani, an AI/ML student and data science enthusiast based in Pune, India.",
+}
+
+export const viewport: Viewport = {
+  themeColor: "#000000",
 }
 
 export default function RootLayout({
@@ -14,7 +20,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={`dark ${figtree.variable}`}>
       <body>
         {children}
         <Toaster />
