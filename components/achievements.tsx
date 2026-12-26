@@ -43,18 +43,18 @@ export default function Achievements() {
   return (
     <section ref={ref} id="achievements" aria-labelledby="achievements-title" className="relative px-3 py-20 sm:px-6 sm:py-28">
       <motion.div style={{ rotate, scale, willChange: "transform" }} className="paper on-paper mx-auto max-w-6xl px-5 py-8 sm:px-12 sm:py-12">
-        <p aria-hidden="true" className="text-center font-masthead text-[clamp(2rem,7.4vw,5.5rem)] leading-none">
-          The Baker Street Gazette
-        </p>
-        <div className="mt-5 flex justify-between gap-4 border-y-2 border-ink py-2 font-type text-xs sm:text-sm">
-          <span>Late edition</span>
-          <h2 id="achievements-title">Awards and recognition</h2>
-          <span>One penny</span>
+        <div aria-hidden="true" className="flex items-center justify-between gap-4 border-y-2 border-ink py-2 font-type text-xs sm:text-sm">
+          <span className="max-sm:hidden">Late edition</span>
+          <span className="font-masthead text-xl leading-none max-sm:mx-auto sm:text-3xl">The Baker Street Gazette</span>
+          <span className="max-sm:hidden">One penny</span>
         </div>
+        <h2 id="achievements-title" className="mt-7 text-balance text-center font-display text-[clamp(2.75rem,8vw,6rem)] leading-[0.95] sm:mt-9">
+          Awards and achievements
+        </h2>
 
         <div className="mt-8 grid gap-x-10 gap-y-9 lg:grid-cols-[5fr_7fr]">
           <article className="lg:border-r lg:border-ink/40 lg:pr-10">
-            <h3 className="font-display text-[clamp(2.4rem,5vw,4rem)] leading-[0.95]">{lead.title}</h3>
+            <h3 className="font-display text-[clamp(2.1rem,4vw,3.25rem)] leading-[0.95]">{lead.title}</h3>
             <p className="mt-3 font-display text-xl italic">{lead.event}</p>
             <svg viewBox="0 0 400 190" aria-hidden="true" className="mt-6 w-full bg-ink/10 text-ink">
               {/* Night train east */}

@@ -41,7 +41,12 @@ export default function Research() {
   const [openItem, setOpenItem] = useState<number | null>(null)
 
   return (
-    <Chapter id="research" title="Writings and monographs" intro="Holmes published on cigar ash. These are rather more useful.">
+    <Chapter
+      id="research"
+      title="Writings and monographs"
+      intro="Holmes published on cigar ash. These are rather more useful."
+      note={"When you have eliminated the impossible,\nupdate your priors."}
+    >
       <ul className="grid items-start gap-8 lg:grid-cols-2">
         {research.map((item, index) => {
           const open = openItem === index

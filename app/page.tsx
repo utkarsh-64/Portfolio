@@ -2,6 +2,7 @@ import SuspectGate from "@/components/suspect-gate"
 import SiteHeader from "@/components/site-header"
 import Lantern from "@/components/lantern"
 import { CluesProvider } from "@/components/clues"
+import ScrollFog from "@/components/scroll-fog"
 import Hero from "@/components/hero"
 import DataQuote from "@/components/data-quote"
 import About from "@/components/about"
@@ -29,6 +30,7 @@ export default function Portfolio() {
           <Leadership />
           <Contact />
         </main>
+        <ScrollFog />
       </SuspectGate>
     </CluesProvider>
   )
