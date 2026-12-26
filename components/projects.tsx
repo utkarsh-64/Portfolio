@@ -21,7 +21,7 @@ const projects = [
     title: "Data2Model - No code ML Model Training Platform",
     description:
       "A comprehensive ML platform for training various machine learning models with just one click.",
-    date: "May 2024",
+    date: "March 2025",
     category: "Machine Learning",
     technologies: ["Python", "TensorFlow", "Streamlit", "Scikit-learn"],
     features: [
