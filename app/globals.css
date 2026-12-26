@@ -125,14 +125,78 @@
     background: radial-gradient(circle 420px at var(--x, 50vw) var(--y, 40vh), rgb(245 198 93 / 0.1), transparent);
   }
 
+  /* Project cards. With a mouse or keyboard, only the title shows until the card is pointed at: then
+     the picture drifts up, the shade deepens and the description rises into place. */
+  .case-shade {
+    background: linear-gradient(transparent 8%, rgb(0 0 0 / 0.5) 21%, rgb(0 0 0 / 0.78) 34%, rgb(0 0 0 / 0.85));
+  }
+
+  .case-details { display: none; }
+
+  @media (hover: hover) and (min-width: 640px) {
+    .case {
+      --d: 0.7s;
+      --e: cubic-bezier(0.19, 1, 0.22, 1);
+      --details: 11rem;
+    }
+
+    .case-shade { background: linear-gradient(transparent 14%, rgb(0 0 0 / 0.42) 31%, rgb(0 0 0 / 0.76) 43%, rgb(0 0 0 / 0.84) 70%); }
+    .case-art { transition: transform calc(var(--d) * 1.5) var(--e); }
+    .case-shade { transition: transform calc(var(--d) * 1.5) var(--e); }
+    .case-content { transform: translateY(var(--details)); transition: transform var(--d) var(--e); }
+
+    .case-details {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      height: var(--details);
+      padding-top: 0.75rem;
+      opacity: 0;
+      transform: translateY(1rem);
+      transition: transform var(--d) var(--e), opacity var(--d) var(--e);
+    }
+
+    .case:is(:hover, :focus-visible, [data-open]) .case-art { transform: translateY(-6%); }
+    .case:is(:hover, :focus-visible, [data-open]) .case-shade { transform: translateY(-20%); }
+    .case:is(:hover, :focus-visible, [data-open]) .case-content { transform: none; }
+    .case:is(:hover, :focus-visible, [data-open]) .case-details { opacity: 1; transform: none; transition-delay: calc(var(--d) / 8); }
+  }
+
+  /* While a file is open its card keeps the state it was clicked in, and no other card reacts, so
+     nothing is redrawn behind the zoom. */
+  [data-file-open] .case { pointer-events: none; }
+  [data-file-open] .case * { transition: none !important; }
+
   /* A project file zooms out of its card to the middle of the screen, and back again. Only
      transform and opacity change, and the sheet has no paper grain, so there is nothing to repaint.
      Radix only waits for a closing animation whose name differs from the opening one. */
   .file {
-    background: radial-gradient(110% 100% at 50% 45%, transparent 60%, rgb(130 92 38 / 0.18)) theme("colors.paper.DEFAULT");
+    --art: 17rem; /* height of the picture before the sheet covers part of it */
+    --peek: 8.5rem; /* how much of it stays in view */
+    background: theme("colors.paper.DEFAULT");
     color: theme("colors.ink");
     box-shadow: 0 24px 60px -12px rgb(0 0 0 / 0.7);
   }
+
+  @media (min-width: 640px) {
+    .file { --art: 24rem; --peek: 12rem; }
+  }
+
+  .file-art { height: var(--art); transform: translateY(calc(var(--art) * -0.09)); }
+  .file-info { position: relative; padding-top: var(--peek); color-scheme: light; }
+  .file-sheet { background: theme("colors.paper.DEFAULT"); box-shadow: 0 -10px 24px -8px rgb(0 0 0 / 0.5); }
+
+  /* The sheet moves together with its scroll container, so no scrollbar flashes up on the way */
+  .file[data-state="open"] .file-art { animation: file-settle 0.75s cubic-bezier(0.17, 0.67, 0.3, 1) 0.3s backwards; }
+  .file[data-state="open"] .file-info { animation: file-slide 0.75s cubic-bezier(0.17, 0.67, 0.3, 1) 0.3s backwards; }
+  .file[data-state="open"] .file-sheet > :nth-child(n + 3) { animation: file-detail 0.5s ease-out 0.55s backwards; }
+  .file[data-state="open"] .file-sheet > :nth-child(n + 4) { animation-delay: 0.65s; }
+  .file[data-state="open"] .file-sheet > :nth-child(n + 6) { animation-delay: 0.75s; }
+
+  @keyframes file-settle { from { transform: none; } }
+  @keyframes file-slide { from { transform: translateY(calc(var(--art) - var(--peek))); } }
+  @keyframes file-detail { from { opacity: 0; transform: translateY(1rem); } }
 
   .file-backdrop[data-state="open"] { animation: file-dim 0.45s ease-out backwards; }
   .file-backdrop[data-state="closed"] { animation: file-undim 0.35s ease-in-out forwards; }
