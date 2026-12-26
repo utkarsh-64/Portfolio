@@ -5,7 +5,7 @@ import { lampPosition } from "@/components/london-scene"
 import { Fluid, animateWhileVisible } from "@/lib/fluid"
 import { prefersReducedMotion } from "@/lib/motion"
 
-/** Simulated London fog. Moving the pointer stirs it and clears a path. */
+/** Simulated London fog, drifting down the street. */
 export default function Fog() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
@@ -37,34 +37,14 @@ export default function Fog() {
       return
     }
 
-    let pointer: { x: number; y: number } | null = null
-    let moves: [number, number][] = []
-    const onMove = (event: PointerEvent) => {
-      moves.push([event.clientX, event.clientY])
-      if (moves.length > 6) moves.shift()
-    }
     const onResize = () => {
       fluid.resize()
       fluid.moveLight(lampPosition(canvas.clientWidth, canvas.clientHeight))
     }
-    window.addEventListener("pointermove", onMove, { passive: true })
     window.addEventListener("resize", onResize)
 
     let nextPuff = 0
     const stop = animateWhileVisible(canvas, (dt, time) => {
-      if (moves.length) {
-        const box = canvas.getBoundingClientRect()
-        for (const [clientX, clientY] of moves) {
-          const x = (clientX - box.left) / box.width
-          const y = 1 - (clientY - box.top) / box.height
-          // Negative dye thins the fog where the pointer passes
-          if (pointer && x >= 0 && x <= 1 && y >= 0 && y <= 1) {
-            fluid.splat(x, y, (x - pointer.x) * 5200, (y - pointer.y) * 5200, [-0.12, 0, 0], 0.004)
-          }
-          pointer = { x, y }
-        }
-        moves = []
-      }
       if (time > nextPuff) {
         nextPuff = time + 0.22
         const y = Math.random() * 0.36
@@ -76,7 +56,6 @@ export default function Fog() {
 
     return () => {
       stop()
-      window.removeEventListener("pointermove", onMove)
       window.removeEventListener("resize", onResize)
     }
   }, [])
