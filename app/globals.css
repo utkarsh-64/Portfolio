@@ -125,6 +125,34 @@
     background: radial-gradient(circle 420px at var(--x, 50vw) var(--y, 40vh), rgb(245 198 93 / 0.1), transparent);
   }
 
+  /* A project file grows out of the card it was opened from, and shrinks back into it.
+     It is centred with margins, because these animations own its transform. Opening and closing
+     need separate keyframes: Radix only waits for a closing animation with a different name. */
+  .file {
+    --card: translate(var(--from-x, 0), var(--from-y, 0)) rotate(var(--from-tilt, 0deg)) scale(var(--from-scale, 0.9));
+  }
+
+  .file-cover {
+    opacity: 0;
+  }
+
+  .file-backdrop[data-state="open"] { animation: file-dim 0.45s ease-out; }
+  .file-backdrop[data-state="closed"] { animation: file-undim 0.4s ease-in forwards; }
+  .file[data-state="open"] { animation: file-lift 0.6s cubic-bezier(0.22, 0.85, 0.25, 1); }
+  .file[data-state="closed"] { animation: file-return 0.4s cubic-bezier(0.5, 0, 0.25, 1) forwards; }
+  .file[data-state="open"] .file-cover { animation: file-uncover 0.45s ease-in-out; }
+  .file[data-state="closed"] .file-cover { animation: file-cover 0.3s ease-out forwards; }
+
+  @keyframes file-dim { from { opacity: 0; } }
+  @keyframes file-undim { to { opacity: 0; } }
+  @keyframes file-lift { from { transform: var(--card); } }
+  @keyframes file-return {
+    85% { opacity: 1; }
+    to { transform: var(--card); opacity: 0; }
+  }
+  @keyframes file-uncover { from { opacity: 1; } }
+  @keyframes file-cover { to { opacity: 1; } }
+
   .flicker {
     animation: flicker 5s linear infinite;
   }
