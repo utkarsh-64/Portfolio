@@ -125,41 +125,31 @@
     background: radial-gradient(circle 420px at var(--x, 50vw) var(--y, 40vh), rgb(245 198 93 / 0.1), transparent);
   }
 
-  /* A project card lifts off its pin and turns over; the file is written on its back.
-     One transform on one element moves both faces, so nothing can fall out of step. It ends at
-     no transform at all, which is why the file is centred with margins.
+  /* A project file zooms out of its card to the middle of the screen, and back again. Only
+     transform and opacity change, and the sheet has no paper grain, so there is nothing to repaint.
      Radix only waits for a closing animation whose name differs from the opening one. */
   .file {
-    --card: perspective(1800px) translate(var(--card-x, 0), var(--card-y, 0)) rotate(var(--card-tilt, 0rad)) rotateY(-180deg) scale(var(--card-scale, 0.4));
-    --flat: perspective(1800px) translate(0, 0) rotate(0rad) rotateY(0deg) scale(1);
-    transform-style: preserve-3d;
+    background: radial-gradient(110% 100% at 50% 45%, transparent 60%, rgb(130 92 38 / 0.18)) theme("colors.paper.DEFAULT");
+    color: theme("colors.ink");
+    box-shadow: 0 24px 60px -12px rgb(0 0 0 / 0.7);
   }
 
-  .file-front,
-  .file-back {
-    -webkit-backface-visibility: hidden;
-    backface-visibility: hidden;
-  }
-
-  .file-front {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: var(--front-width);
-    pointer-events: none;
-    transform: translate(-50%, -50%) rotateY(180deg) scale(var(--front-scale, 1));
-  }
-
-  .file-backdrop[data-state="open"] { animation: file-dim 0.6s ease-in-out 0.06s backwards; }
-  .file-backdrop[data-state="closed"] { animation: file-undim 0.5s ease-in-out forwards; }
-  /* The short delay lets both faces be painted while the card still looks untouched */
-  .file[data-state="open"] { animation: file-turn 0.75s cubic-bezier(0.45, 0.05, 0.2, 1) 0.06s backwards; }
-  .file[data-state="closed"] { animation: file-return 0.55s cubic-bezier(0.45, 0.05, 0.3, 1) forwards; }
+  .file-backdrop[data-state="open"] { animation: file-dim 0.45s ease-out backwards; }
+  .file-backdrop[data-state="closed"] { animation: file-undim 0.35s ease-in-out forwards; }
+  .file[data-state="open"] { animation: file-zoom 0.5s cubic-bezier(0.32, 0.72, 0, 1) backwards, file-dim 0.1s linear backwards; }
+  .file[data-state="closed"] { animation: file-shrink 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards, file-undim 0.12s linear 0.23s forwards; }
 
   @keyframes file-dim { from { opacity: 0; } }
   @keyframes file-undim { to { opacity: 0; } }
-  @keyframes file-turn { from { transform: var(--card); } to { transform: var(--flat); } }
-  @keyframes file-return { from { transform: var(--flat); } to { transform: var(--card); } }
+  @keyframes file-zoom { from { transform: translate(var(--card-x, 0), var(--card-y, 0)) scale(var(--card-scale, 0.4)); } }
+  @keyframes file-shrink { to { transform: translate(var(--card-x, 0), var(--card-y, 0)) scale(var(--card-scale, 0.4)); } }
+
+  /* Dialogs hide the scrollbar by default, which shoves the whole page sideways. The page still
+     cannot be scrolled behind them: wheel and touch are blocked separately. */
+  html body[data-scroll-locked] {
+    overflow: visible !important;
+    margin-right: 0 !important;
+  }
 
   .flicker {
     animation: flicker 5s linear infinite;
