@@ -12,8 +12,12 @@ type Point = { x: number; y: number; px: number; py: number }
  * Red string between the pins on the evidence board, simulated as ropes (Verlet integration).
  * The ropes follow cards as they are dragged and can be plucked with the pointer.
  */
-export default function EvidenceStrings({ boardRef }: { boardRef: RefObject<HTMLElement | null> }) {
+export default function EvidenceStrings({ boardRef, paused }: { boardRef: RefObject<HTMLElement | null>; paused: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const pausedRef = useRef(paused)
+  useEffect(() => {
+    pausedRef.current = paused
+  }, [paused])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -24,10 +28,12 @@ export default function EvidenceStrings({ boardRef }: { boardRef: RefObject<HTML
     const still = prefersReducedMotion()
     const ropes = new Map<string, Point[]>()
     const pointer = { x: -999, y: -999, dx: 0, dy: 0 }
-    const dpr = Math.min(window.devicePixelRatio, 2)
+    const dpr = Math.min(window.devicePixelRatio, 1.5)
     let width = 0
     let height = 0
     let started = 0
+    let previous = ""
+    let calm = 0
 
     const onMove = (event: PointerEvent) => {
       const box = canvas.getBoundingClientRect()
@@ -41,6 +47,7 @@ export default function EvidenceStrings({ boardRef }: { boardRef: RefObject<HTML
     board.addEventListener("pointermove", onMove, { passive: true })
 
     const frame = (_dt: number, time: number) => {
+      if (pausedRef.current) return
       const box = canvas.getBoundingClientRect()
       if (box.width !== width || box.height !== height) {
         width = box.width
@@ -63,6 +70,14 @@ export default function EvidenceStrings({ boardRef }: { boardRef: RefObject<HTML
       )
       started ||= time
       const drawn = still ? 1 : Math.min(1, (time - started) / 1.8)
+
+      // Redrawing a canvas this size is costly, so once the string hangs still, leave it alone
+      const layout = `${width},${height};${pins.map((p) => `${p.id},${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(";")}`
+      const plucked = Math.abs(pointer.dx) + Math.abs(pointer.dy) > 0.5
+      if (layout !== previous || plucked || drawn < 1) calm = 0
+      previous = layout
+      if (calm > 20) return
+      let motion = 0
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.clearRect(0, 0, width, height)
@@ -94,6 +109,7 @@ export default function EvidenceStrings({ boardRef }: { boardRef: RefObject<HTML
           p.py = p.y
           p.x += vx
           p.y += vy + 0.35
+          motion = Math.max(motion, Math.abs(vx), Math.abs(vy))
           const near = Math.hypot(p.x - pointer.x, p.y - pointer.y)
           if (!still && near < 34) {
             const pull = (1 - near / 34) * 0.55
@@ -146,6 +162,7 @@ export default function EvidenceStrings({ boardRef }: { boardRef: RefObject<HTML
         ctx.stroke(path)
       }
       for (const key of ropes.keys()) if (!live.has(key)) ropes.delete(key)
+      calm = motion < 0.05 || still ? calm + 1 : 0
       pointer.dx *= 0.6
       pointer.dy *= 0.6
     }

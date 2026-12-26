@@ -302,9 +302,10 @@ export function animateWhileVisible(element: Element, frame: (dt: number, time: 
     frame(dt, now / 1000)
     id = requestAnimationFrame(tick)
   }
-  const observer = new IntersectionObserver(([entry]) => {
+  const observer = new IntersectionObserver((entries) => {
     cancelAnimationFrame(id)
-    if (entry.isIntersecting) {
+    // Several changes can arrive together after a quick scroll; only the latest one counts
+    if (entries[entries.length - 1].isIntersecting) {
       last = performance.now()
       id = requestAnimationFrame(tick)
     }
