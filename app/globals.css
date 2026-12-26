@@ -150,6 +150,22 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='160' fill='none' stroke='%23f5c65d' stroke-width='1.3'%3E%3Cpath id='a' d='M60 8c14 18 26 26 26 44S74 84 60 96C46 84 34 70 34 52S46 26 60 8Zm0 16c8 12 14 18 14 29S67 74 60 82c-7-8-14-18-14-29s6-17 14-29Zm0 72v24M60 104c-10-8-24-6-28 4s8 14 14 8M60 104c10-8 24-6 28 4s-8 14-14 8M60 40v26'/%3E%3Cpath d='M0 88c14 18 26 26 26 44S14 164 0 176M120 88c-14 18-26 26-26 44s12 32 26 44M0 104c8 12 14 18 14 29s-7 21-14 29M120 104c-8 12-14 18-14 29s7 21 14 29M0 16c10 8 24 6 28-4M120 16c-10 8-24 6-28-4'/%3E%3C/svg%3E");
   }
 
+  /* The same lantern held up to the evidence board. It fades in as the pointer arrives. */
+  .board-lamp {
+    position: absolute;
+    inset: -380px auto auto -380px;
+    width: 760px;
+    height: 760px;
+    border-radius: 50%;
+    background: radial-gradient(circle closest-side, rgb(255 222 150 / 0.2), rgb(255 205 120 / 0.1) 45%, transparent);
+    opacity: 0;
+    transition: opacity 0.5s, transform 0.4s ease-out;
+    will-change: transform, opacity;
+  }
+
+  .cork:hover .board-lamp { opacity: 1; }
+  .cork:has([data-file-open]) .board-lamp { display: none; }
+
   /* The place of a card on the board, which swings around its pin when the card is first seen */
   .slot {
     transform-origin: 50% var(--pin);
@@ -160,24 +176,32 @@
   .slot.hung { rotate: none; }
 
   /* Project cards. With a mouse or keyboard, only the title shows until the card is pointed at: then
-     the picture drifts up, the shade deepens and the description rises into place. */
+     the picture drifts up while the shade and the words rise into place as one piece. */
   .case-shade {
-    background: linear-gradient(transparent 8%, rgb(0 0 0 / 0.5) 21%, rgb(0 0 0 / 0.78) 34%, rgb(0 0 0 / 0.85));
+    top: 0;
+    bottom: 0;
+    background: linear-gradient(transparent 16%, rgb(0 0 0 / 0.5) 42%, rgb(0 0 0 / 0.78) 68%, rgb(0 0 0 / 0.85));
   }
 
   .case-details { display: none; }
 
   @media (hover: hover) and (min-width: 640px) {
     .case {
-      --d: 0.7s;
-      --e: cubic-bezier(0.19, 1, 0.22, 1);
-      --details: 11rem;
+      --details: 11.5rem;
+      /* Gathers speed before it slows down. A curve that starts at full speed looks like a jump. */
+      --glide: 0.65s cubic-bezier(0.36, 0.06, 0.2, 1);
     }
 
-    .case-shade { background: linear-gradient(transparent 14%, rgb(0 0 0 / 0.42) 31%, rgb(0 0 0 / 0.76) 43%, rgb(0 0 0 / 0.84) 70%); }
-    .case-art { transition: transform calc(var(--d) * 1.5) var(--e); }
-    .case-shade { transition: transform calc(var(--d) * 1.5) var(--e); }
-    .case-content { transform: translateY(var(--details)); transition: transform var(--d) var(--e); }
+    /* The shade reaches below the card, ready for when the words rise */
+    .case-shade {
+      top: -18%;
+      bottom: calc(var(--details) * -1);
+      background: linear-gradient(transparent, rgb(0 0 0 / 0.45) 21%, rgb(0 0 0 / 0.8) 35%, rgb(0 0 0 / 0.88) 60%);
+    }
+
+    /* Always on layers of their own, so that pointing at a card has nothing to redraw */
+    .case-art, .case-content { will-change: transform; transition: transform var(--glide); }
+    .case-content { transform: translateY(var(--details)); }
 
     .case-details {
       display: flex;
@@ -185,21 +209,17 @@
       align-items: flex-start;
       justify-content: space-between;
       height: var(--details);
-      padding-top: 0.75rem;
-      opacity: 0;
-      transform: translateY(1rem);
-      transition: transform var(--d) var(--e), opacity var(--d) var(--e);
+      padding-top: 1.25rem;
     }
 
     .case:is(:hover, :focus-visible, [data-open]) .case-art { transform: translateY(-6%); }
-    .case:is(:hover, :focus-visible, [data-open]) .case-shade { transform: translateY(-20%); }
     .case:is(:hover, :focus-visible, [data-open]) .case-content { transform: none; }
-    .case:is(:hover, :focus-visible, [data-open]) .case-details { opacity: 1; transform: none; transition-delay: calc(var(--d) / 8); }
+    .case:hover :is(.case-art, .case-content) { transition-delay: 0.04s; } /* ignore a pointer just passing over */
   }
 
   /* While a file is open its card keeps the state it was clicked in, and no other card reacts, so
      nothing is redrawn behind the zoom. */
-  [data-file-open] :is(.case-art, .case-shade, .case-content, .case-details) { transition: none !important; }
+  [data-file-open] :is(.case-art, .case-content) { transition: none !important; }
 
   /* Only the thin border of a card shows any paper, so it goes without the grain */
   .case.paper { background-image: none; }

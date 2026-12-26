@@ -6,6 +6,7 @@ import * as Dialog from "@radix-ui/react-dialog"
 import { motion, useMotionValue, useMotionValueEvent } from "framer-motion"
 import { ArrowRight, ExternalLink, Github, X } from "lucide-react"
 import { Clue } from "@/components/clues"
+import { BoardLamp } from "@/components/lantern"
 import EvidenceStrings, { type Offsets, PIN_Y } from "@/components/evidence-strings"
 import ProjectArt from "@/components/project-art"
 import { cn } from "@/lib/utils"
@@ -441,27 +442,29 @@ function Card({
           align="xMaxYMid meet"
           className="case-art absolute inset-x-0 top-0 h-[108%] w-full overflow-visible"
         />
-        <span className="case-shade absolute inset-x-0 top-0 h-[200%]" />
-        <span className={cn("case-content absolute inset-x-0 bottom-0 block p-3 sm:p-5", wide.has(index) && "xl:max-w-[26rem]")}>
-          <span className="block font-type text-[0.7rem] leading-5 sm:text-xs sm:leading-5">
-            <span className="box-decoration-clone px-1.5 py-0.5" style={{ backgroundColor: tints[project.category] }}>
-              {project.category}
+        <span className="case-content absolute inset-0 flex flex-col justify-end p-3 sm:p-5">
+          <span className="case-shade absolute inset-x-0" />
+          <span className={cn("relative block", wide.has(index) && "xl:max-w-[24rem]")}>
+            <span className="block font-type text-[0.7rem] leading-5 sm:text-xs sm:leading-5">
+              <span className="box-decoration-clone px-1.5 py-0.5" style={{ backgroundColor: tints[project.category] }}>
+                {project.category}
+              </span>
+              <span className="mt-1 block">{project.date}</span>
             </span>
-            <span className="mt-1 block">{project.date}</span>
-          </span>
-          <span
-            className={cn(
-              "mt-1.5 line-clamp-4 text-balance font-display text-lg leading-[1.12] sm:text-2xl sm:leading-[1.1]",
-              wide.has(index) && "xl:text-[2.1rem]",
-            )}
-          >
-            {project.title}
-          </span>
-          <span className="case-details">
-            <span className="line-clamp-4 font-display text-[1.05rem] italic leading-6">{project.description}</span>
-            <span className="inline-flex items-center gap-2 bg-gas px-4 py-2.5 text-sm font-bold text-ink">
-              Open file
-              <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            <span
+              className={cn(
+                "mt-1.5 line-clamp-4 text-balance font-display text-lg leading-[1.12] sm:text-2xl sm:leading-[1.1]",
+                wide.has(index) && "xl:text-[2.1rem]",
+              )}
+            >
+              {project.title}
+            </span>
+            <span className="case-details">
+              <span className="line-clamp-4 font-display text-[1.05rem] italic leading-6">{project.description}</span>
+              <span className="inline-flex items-center gap-2 bg-gas px-4 py-2.5 text-sm font-bold text-ink">
+                Open file
+                <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </span>
             </span>
           </span>
         </span>
@@ -573,6 +576,7 @@ export default function Projects() {
       aria-labelledby="projects-title"
       className="cork relative border-y-[14px] border-[#3a2413] py-16 text-ink shadow-[inset_0_10px_40px_rgb(0_0_0/0.55)] sm:py-20"
     >
+      <BoardLamp />
       <div ref={boardRef} className="on-paper relative mx-auto max-w-[96rem] px-4 pb-20 sm:px-8 sm:pb-24">
         <div className="paper relative max-w-3xl -rotate-1 px-6 py-7 sm:px-10">
           <h2 id="projects-title" className="font-display text-[clamp(2.2rem,5.5vw,4.25rem)] leading-none">

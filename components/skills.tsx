@@ -186,6 +186,7 @@ export default function Skills() {
       id="skills"
       title="Skills, tested at the chemistry bench"
       intro="Pour a reagent into the flask, then stir it with your pointer."
+      note={"ŷ = Xβ + ε\nThe residuals never lie."}
     >
       <div className="grid items-start gap-12 lg:grid-cols-[2fr_3fr]">
         <div className="lg:sticky lg:top-24">

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import { useMotionValueEvent, useReducedMotion, useScroll } from "framer-motion"
 import { ChevronDown } from "lucide-react"
 import { Chapter } from "@/components/chapter"
+import Footprints from "@/components/footprints"
 import { cn } from "@/lib/utils"
 
 type Experience = {
@@ -192,6 +193,8 @@ export default function Leadership() {
       id="leadership"
       title="Experience, or the suspect’s known movements"
       intro="Follow the footprints. The most recent sighting comes first."
+      note={"He was here.\nThe ash is still warm."}
+      backdrop={<Footprints />}
     >
       <Trail>
         <h3 className="border-b-2 border-foreground/60 pb-3 font-display text-3xl">Internships</h3>
