@@ -2,7 +2,8 @@
 
 import { useEffect, useRef } from "react"
 import { lampPosition } from "@/components/london-scene"
-import { Fluid, animateWhileVisible, prefersReducedMotion } from "@/lib/fluid"
+import { Fluid, animateWhileVisible } from "@/lib/fluid"
+import { prefersReducedMotion } from "@/lib/motion"
 
 /** Simulated London fog. Moving the pointer stirs it and clears a path. */
 export default function Fog() {

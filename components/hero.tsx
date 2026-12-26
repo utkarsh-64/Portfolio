@@ -1,7 +1,8 @@
 "use client"
 
 import { useRef } from "react"
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion"
+import { motion, useScroll, useTransform } from "framer-motion"
+import { useReducedMotion } from "@/lib/motion"
 import { Download } from "lucide-react"
 import Fog from "@/components/fog"
 import { BakerStreetWindow, Rooftops, Sky, Skyline, Stage, Street } from "@/components/london-scene"

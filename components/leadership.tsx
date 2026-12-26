@@ -1,7 +1,8 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { useMotionValueEvent, useReducedMotion, useScroll } from "framer-motion"
+import { useMotionValueEvent, useScroll } from "framer-motion"
+import { useReducedMotion } from "@/lib/motion"
 import { ChevronDown } from "lucide-react"
 import { Chapter } from "@/components/chapter"
 import Footprints from "@/components/footprints"

@@ -335,5 +335,3 @@ export function animateWhileVisible(element: Element, frame: (dt: number, time: 
     observer.disconnect()
   }
 }
-
-export const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches

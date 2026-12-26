@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next"
 import { IM_Fell_English, Libre_Caslon_Text, Pirata_One, Special_Elite } from "next/font/google"
 import "./globals.css"
+import { MotionNote } from "@/components/motion-choice"
 import { Toaster } from "@/components/ui/toaster"
 
 const display = IM_Fell_English({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-display" })
@@ -18,8 +19,9 @@ export const viewport: Viewport = {
   themeColor: "#0c1618",
 }
 
-// Runs before first paint: skips the line-up for returning visitors (this tab) and for deep links
-const skipGate = `try{if(sessionStorage.getItem("entered")||location.hash.length>1)document.documentElement.dataset.entered=""}catch{}`
+// Runs before first paint: skips the line-up for returning visitors (this tab) and for deep links,
+// and recalls whether the visitor wants animations although their device reduces motion
+const skipGate = `try{if(sessionStorage.getItem("entered")||location.hash.length>1)document.documentElement.dataset.entered="";const m=localStorage.getItem("motion");if(m)document.documentElement.dataset.motion=m}catch{}`
 
 export default function RootLayout({
   children,
@@ -40,6 +42,7 @@ export default function RootLayout({
       </head>
       <body>
         {children}
+        <MotionNote />
         <Toaster />
       </body>
     </html>
