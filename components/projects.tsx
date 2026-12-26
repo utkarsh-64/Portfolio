@@ -4,27 +4,10 @@ import type React from "react"
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import * as Dialog from "@radix-ui/react-dialog"
 import { motion, useMotionValue, useMotionValueEvent } from "framer-motion"
-import {
-  BarChart3,
-  Bot,
-  Boxes,
-  Brain,
-  ExternalLink,
-  FileText,
-  Github,
-  HeartPulse,
-  Landmark,
-  MessagesSquare,
-  Music,
-  PiggyBank,
-  SearchCheck,
-  Shapes,
-  Trophy,
-  X,
-  type LucideIcon,
-} from "lucide-react"
+import { ArrowRight, ExternalLink, Github, X } from "lucide-react"
 import { Clue } from "@/components/clues"
 import EvidenceStrings, { type Offsets, PIN_Y } from "@/components/evidence-strings"
+import ProjectArt from "@/components/project-art"
 import { cn } from "@/lib/utils"
 
 type Project = {
@@ -318,24 +301,7 @@ const projects: Project[] = [
   }
 ]
 
-// Photograph for each exhibit, matched on the start of the project title
-const photos: [string, LucideIcon][] = [
-  ["Non-Voice", SearchCheck],
-  ["Retirement", PiggyBank],
-  ["Agentic", Bot],
-  ["Mental Health", MessagesSquare],
-  ["Interactive 3D", Boxes],
-  ["Data2Model", Brain],
-  ["Vizquery", BarChart3],
-  ["Axion", FileText],
-  ["Hindustani", Music],
-  ["Loan", Landmark],
-  ["BDM", BarChart3],
-  ["Sportans", Trophy],
-  ["Health Insurance", HeartPulse],
-]
-
-// Tint of the photograph, by category
+// Colour of each category
 const tints: Record<string, string> = {
   "Generative AI": "#5f2230",
   "Machine Learning": "#1f4a4a",
@@ -347,8 +313,11 @@ const tints: Record<string, string> = {
 }
 
 // How far each card hangs from straight, so the board looks pinned by hand
-const tilts = [-3, 2.2, -1.2, 3.4, -2.4, 1.6, -3.6, 2.8, -0.8, 3, -2, 1.2, -3.2]
-const drops = [0, 22, 6, 30, 10, 26, 2, 18, 32, 4, 24, 12, 28]
+const tilts = [-0.8, 1.3, -1.1, 1.5, -1.4, 0.7, -1.5, 0.8, -1.2, 1.4, -1, 1.1, -1.5]
+const drops = [0, 18, 6, 24, 8, 16, 2, 14, 22, 4, 20, 10, 24]
+
+// Exhibits given two columns: with these the thirteen fill four even rows
+const wide = new Set([0, 5, 7])
 
 // Built from the projects themselves, so a filter never comes up empty
 const categories = [
@@ -358,10 +327,6 @@ const categories = [
     count: projects.filter((project) => project.category === name).length,
   })),
 ]
-
-const photoOf = (project: Project) => photos.find(([start]) => project.title.startsWith(start))?.[1] ?? Shapes
-const tintOf = (project: Project) =>
-  `radial-gradient(circle at 30% 20%, rgb(255 235 190 / 0.4), transparent 60%), ${tints[project.category] ?? "#3a3a3a"}`
 
 /** Tells the file where its card is, relative to the middle of the screen, so it can zoom out of it. */
 function zoomFrom(file: HTMLElement, card: HTMLElement) {
@@ -397,7 +362,6 @@ function Card({
   onMove: (index: number, x: number, y: number) => void
   onOpen: (index: number, card: HTMLButtonElement) => void
 }) {
-  const Photo = photoOf(project)
   const tilt = tilts[index % tilts.length]
   const dragged = useRef(false)
   const x = useMotionValue(0)
@@ -428,21 +392,43 @@ function Card({
       whileInView={{ rotate: tilt }}
       viewport={{ once: true, margin: "0px 0px -8% 0px" }}
       transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-      whileHover={{ scale: 1.03, zIndex: 25, transition: { duration: 0.25, ease: "easeOut" } }}
       whileDrag={{ zIndex: 25, cursor: "grabbing" }}
       style={{ x, y, originX: 0.5, originY: `${PIN_Y}px` }}
-      className="paper relative block w-full p-2.5 pb-4 text-left sm:p-3"
+      aria-label={`${project.title}, ${project.category}. Open file`}
+      className="case paper relative block w-full p-1.5 text-left sm:p-2"
     >
       <span className="absolute left-1/2 top-1 z-10 h-4 w-4 -translate-x-1/2 rounded-full bg-[radial-gradient(circle_at_35%_30%,#ff9c86,#b3201c_45%,#5e0f0d)] shadow-[2px_4px_4px_rgb(0_0_0/0.45)]" />
-      <span className="grid aspect-[4/3] place-items-center" style={{ background: tintOf(project) }}>
-        <Photo aria-hidden="true" strokeWidth={1.1} className="h-1/2 w-1/2 text-paper" />
-      </span>
-      <span className="mt-3 block font-display text-lg leading-[1.12] sm:text-xl">{project.title}</span>
-      <span className="mt-2 block font-type text-xs leading-4 text-ink/80">
-        <span className="box-decoration-clone px-1.5 py-0.5 leading-5 text-paper" style={{ backgroundColor: tints[project.category] }}>
-          {project.category}
+      <span className="relative block h-64 overflow-hidden bg-ink text-paper sm:h-[24rem] xl:h-[25rem]">
+        <ProjectArt
+          title={project.title}
+          id={`card-${index}`}
+          align="xMaxYMid meet"
+          className="case-art absolute inset-x-0 top-0 h-[108%] w-full overflow-visible"
+        />
+        <span className="case-shade absolute inset-x-0 top-0 h-[200%]" />
+        <span className={cn("case-content absolute inset-x-0 bottom-0 block p-3 sm:p-5", wide.has(index) && "xl:max-w-[26rem]")}>
+          <span className="block font-type text-[0.7rem] leading-5 sm:text-xs sm:leading-5">
+            <span className="box-decoration-clone px-1.5 py-0.5" style={{ backgroundColor: tints[project.category] }}>
+              {project.category}
+            </span>
+            <span className="mt-1 block">{project.date}</span>
+          </span>
+          <span
+            className={cn(
+              "mt-1.5 line-clamp-4 text-balance font-display text-lg leading-[1.12] sm:text-2xl sm:leading-[1.1]",
+              wide.has(index) && "xl:text-[2.1rem]",
+            )}
+          >
+            {project.title}
+          </span>
+          <span className="case-details">
+            <span className="line-clamp-4 font-display text-[1.05rem] italic leading-6">{project.description}</span>
+            <span className="inline-flex items-center gap-2 bg-gas px-4 py-2.5 text-sm font-bold text-ink">
+              Open file
+              <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </span>
+          </span>
         </span>
-        <span className="mt-1.5 block">{project.date}</span>
       </span>
     </motion.button>
   )
@@ -477,13 +463,14 @@ const Cards = memo(function Cards({
     <div className="relative mt-8 lg:mt-10">
       <ul
         ref={listRef}
-        className="grid grid-cols-2 gap-x-4 gap-y-9 sm:gap-x-8 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-12 xl:grid-cols-5"
+        className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-7 xl:grid-cols-4 xl:gap-y-8"
       >
         {projects.map((project, index) => (
           <li
             key={project.title}
             className={cn(
               "transition-opacity duration-300",
+              index === 0 ? "col-span-2" : wide.has(index) && "xl:col-span-2",
               activeCategory !== "All" && project.category !== activeCategory && "opacity-25 max-md:hidden",
             )}
             style={{ paddingTop: drops[index % drops.length] }}
@@ -506,6 +493,8 @@ export default function Projects() {
 
   const open = useCallback((index: number, card: HTMLButtonElement) => {
     cardRef.current = card
+    card.dataset.open = ""
+    if (boardRef.current) boardRef.current.dataset.fileOpen = ""
     setOpenIndex(index)
   }, [])
 
@@ -526,7 +515,7 @@ export default function Projects() {
       aria-labelledby="projects-title"
       className="cork relative border-y-[14px] border-[#3a2413] py-16 text-ink shadow-[inset_0_10px_40px_rgb(0_0_0/0.55)] sm:py-20"
     >
-      <div ref={boardRef} className="on-paper relative mx-auto max-w-[96rem] px-4 sm:px-8">
+      <div ref={boardRef} className="on-paper relative mx-auto max-w-[96rem] px-4 pb-20 sm:px-8 sm:pb-24">
         <div className="paper relative max-w-3xl -rotate-1 px-6 py-7 sm:px-10">
           <h2 id="projects-title" className="font-display text-[clamp(2.2rem,5.5vw,4.25rem)] leading-none">
             Projects on the evidence board
@@ -593,59 +582,70 @@ export default function Projects() {
             ref={fileRef}
             onCloseAutoFocus={(event) => {
               event.preventDefault()
+              if (boardRef.current) delete boardRef.current.dataset.fileOpen
+              if (cardRef.current) delete cardRef.current.dataset.open
               cardRef.current?.focus({ preventScroll: true })
             }}
-            className="file on-paper fixed inset-0 z-[71] m-auto flex h-fit max-h-[88svh] w-[min(94vw,44rem)]"
+            className="file on-paper fixed inset-0 z-[71] m-auto flex h-fit max-h-[88svh] w-[min(94vw,44rem)] overflow-hidden"
           >
             <ZoomOrigin cardRef={cardRef} />
-            <Dialog.Close aria-label="Close file" className="absolute right-4 top-4 z-10 p-2 transition-colors hover:text-blood">
+            <Dialog.Close aria-label="Close file" className="absolute right-3 top-3 z-10 rounded-full bg-ink/80 p-2 text-paper transition-colors hover:bg-blood">
               <X className="h-6 w-6" />
             </Dialog.Close>
-            <div className="min-w-0 flex-1 overflow-y-auto p-6 sm:p-11">
-              <p className="pr-10 font-type text-sm">
-                Exhibit {lastOpen.current + 1}. {project.category}, {project.date}
-              </p>
-              <Dialog.Title className="mt-3 text-balance font-display text-3xl leading-tight sm:text-[2.6rem]">
-                {project.title}
-              </Dialog.Title>
-              <Dialog.Description className="mt-4 text-lg leading-relaxed">{project.description}</Dialog.Description>
+            <ProjectArt
+              title={project.title}
+              id="file"
+              align="xMidYMid meet"
+              className="file-art absolute inset-x-0 top-0 w-full overflow-visible"
+            />
+            {/* The sheet slides up over the picture, and its details follow */}
+            <div className="file-info min-w-0 flex-1 overflow-y-auto">
+              <div className="file-sheet p-6 sm:px-11 sm:py-9">
+                <p className="font-type text-sm">
+                  Exhibit {lastOpen.current + 1}. {project.category}, {project.date}
+                </p>
+                <Dialog.Title className="mt-3 text-balance font-display text-3xl leading-tight sm:text-[2.6rem]">
+                  {project.title}
+                </Dialog.Title>
+                <Dialog.Description className="mt-4 text-lg leading-relaxed">{project.description}</Dialog.Description>
 
-              <h3 className="mt-7 font-display text-2xl">Findings</h3>
-              <ul className="mt-2 list-disc space-y-1.5 pl-5 marker:text-blood">
-                {project.features.map((feature) => (
-                  <li key={feature}>{feature}</li>
-                ))}
-              </ul>
+                <h3 className="mt-7 font-display text-2xl">Findings</h3>
+                <ul className="mt-2 list-disc space-y-1.5 pl-5 marker:text-blood">
+                  {project.features.map((feature) => (
+                    <li key={feature}>{feature}</li>
+                  ))}
+                </ul>
 
-              <h3 className="mt-7 font-display text-2xl">Instruments used</h3>
-              <p className="mt-2 font-type">{project.technologies.join(", ")}</p>
+                <h3 className="mt-7 font-display text-2xl">Instruments used</h3>
+                <p className="mt-2 font-type">{project.technologies.join(", ")}</p>
 
-              {(project.link || project.github) && (
-                <div className="mt-8 flex flex-wrap gap-3">
-                  {project.link && (
-                    <a
-                      href={project.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-2 bg-ink px-5 py-3 font-bold text-paper transition-colors hover:bg-blood"
-                    >
-                      <ExternalLink className="h-4 w-4" />
-                      Live demo
-                    </a>
-                  )}
-                  {project.github && (
-                    <a
-                      href={project.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-2 border-2 border-ink px-5 py-3 font-bold transition-colors hover:border-blood hover:text-blood"
-                    >
-                      <Github className="h-4 w-4" />
-                      Source code
-                    </a>
-                  )}
-                </div>
-              )}
+                {(project.link || project.github) && (
+                  <div className="mt-8 flex flex-wrap gap-3">
+                    {project.link && (
+                      <a
+                        href={project.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2 bg-ink px-5 py-3 font-bold text-paper transition-colors hover:bg-blood"
+                      >
+                        <ExternalLink className="h-4 w-4" />
+                        Live demo
+                      </a>
+                    )}
+                    {project.github && (
+                      <a
+                        href={project.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2 border-2 border-ink px-5 py-3 font-bold transition-colors hover:border-blood hover:text-blood"
+                      >
+                        <Github className="h-4 w-4" />
+                        Source code
+                      </a>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
           </Dialog.Content>
         </Dialog.Portal>
