@@ -3,7 +3,7 @@
 import type React from "react"
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import * as Dialog from "@radix-ui/react-dialog"
-import { motion } from "framer-motion"
+import { motion, useMotionValue, useMotionValueEvent } from "framer-motion"
 import {
   BarChart3,
   Bot,
@@ -24,7 +24,7 @@ import {
   type LucideIcon,
 } from "lucide-react"
 import { Clue } from "@/components/clues"
-import EvidenceStrings from "@/components/evidence-strings"
+import EvidenceStrings, { type Offsets, PIN_Y } from "@/components/evidence-strings"
 import { cn } from "@/lib/utils"
 
 type Project = {
@@ -363,11 +363,77 @@ const photoOf = (project: Project) => photos.find(([start]) => project.title.sta
 const tintOf = (project: Project) =>
   `radial-gradient(circle at 30% 20%, rgb(255 235 190 / 0.4), transparent 60%), ${tints[project.category] ?? "#3a3a3a"}`
 
-/** The face of a card: the same on the board and on the front of the file it turns into. */
-function CardFace({ project }: { project: Project }) {
+/** Tells the file where its card is, relative to the middle of the screen, so it can zoom out of it. */
+function zoomFrom(file: HTMLElement, card: HTMLElement) {
+  const box = card.getBoundingClientRect()
+  const { clientWidth, clientHeight } = document.documentElement
+  file.style.setProperty("--card-x", `${box.left + box.width / 2 - clientWidth / 2}px`)
+  file.style.setProperty("--card-y", `${box.top + box.height / 2 - clientHeight / 2}px`)
+  file.style.setProperty("--card-scale", `${card.offsetWidth / file.offsetWidth}`)
+}
+
+/** Sits in the file and runs before its first paint. */
+function ZoomOrigin({ cardRef }: { cardRef: React.RefObject<HTMLButtonElement | null> }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  useLayoutEffect(() => {
+    const file = ref.current?.closest<HTMLElement>(".file")
+    if (file && cardRef.current) zoomFrom(file, cardRef.current)
+  }, [cardRef])
+  return <span ref={ref} hidden />
+}
+
+function Card({
+  project,
+  index,
+  canDrag,
+  boardRef,
+  onMove,
+  onOpen,
+}: {
+  project: Project
+  index: number
+  canDrag: boolean
+  boardRef: React.RefObject<HTMLDivElement | null>
+  onMove: (index: number, x: number, y: number) => void
+  onOpen: (index: number, card: HTMLButtonElement) => void
+}) {
   const Photo = photoOf(project)
+  const tilt = tilts[index % tilts.length]
+  const dragged = useRef(false)
+  const x = useMotionValue(0)
+  const y = useMotionValue(0)
+  useMotionValueEvent(x, "change", (value) => onMove(index, value, y.get()))
+  useMotionValueEvent(y, "change", (value) => onMove(index, x.get(), value))
+
   return (
-    <>
+    <motion.button
+      type="button"
+      data-card={index}
+      drag={canDrag}
+      dragConstraints={boardRef}
+      dragElastic={0.08}
+      dragMomentum={false}
+      onDragStart={() => {
+        dragged.current = true
+      }}
+      onClick={(event) => {
+        // The click that ends a drag should not open the file
+        if (!dragged.current) onOpen(index, event.currentTarget)
+        dragged.current = false
+      }}
+      onPointerDown={() => {
+        dragged.current = false
+      }}
+      initial={{ rotate: tilt + (index % 2 ? 7 : -7) }}
+      whileInView={{ rotate: tilt }}
+      viewport={{ once: true, margin: "0px 0px -8% 0px" }}
+      transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+      whileHover={{ scale: 1.03, zIndex: 25, transition: { duration: 0.25, ease: "easeOut" } }}
+      whileDrag={{ zIndex: 25, cursor: "grabbing" }}
+      style={{ x, y, originX: 0.5, originY: `${PIN_Y}px` }}
+      className="paper relative block w-full p-2.5 pb-4 text-left sm:p-3"
+    >
+      <span className="absolute left-1/2 top-1 z-10 h-4 w-4 -translate-x-1/2 rounded-full bg-[radial-gradient(circle_at_35%_30%,#ff9c86,#b3201c_45%,#5e0f0d)] shadow-[2px_4px_4px_rgb(0_0_0/0.45)]" />
       <span className="grid aspect-[4/3] place-items-center" style={{ background: tintOf(project) }}>
         <Photo aria-hidden="true" strokeWidth={1.1} className="h-1/2 w-1/2 text-paper" />
       </span>
@@ -378,42 +444,11 @@ function CardFace({ project }: { project: Project }) {
         </span>
         <span className="mt-1.5 block">{project.date}</span>
       </span>
-    </>
+    </motion.button>
   )
 }
 
-/** Lines the file up with a card on the board, so the turning animation starts and ends exactly there. */
-function alignWithCard(file: HTMLElement, card: HTMLElement) {
-  const box = card.getBoundingClientRect()
-  const { a, b } = new DOMMatrix(getComputedStyle(card).transform)
-  const cardScale = Math.hypot(a, b)
-  const { clientWidth, clientHeight } = document.documentElement
-  // The card is drawn as tall as the file, so only the width differs, which the turn hides
-  const scale = (card.offsetHeight * cardScale) / file.offsetHeight
-  const vars = {
-    "--card-x": `${box.left + box.width / 2 - clientWidth / 2}px`,
-    "--card-y": `${box.top + box.height / 2 - clientHeight / 2}px`,
-    "--card-tilt": `${Math.atan2(b, a)}rad`,
-    "--card-scale": `${scale}`,
-    "--front-scale": `${file.offsetHeight / card.offsetHeight}`,
-    "--front-width": `${card.offsetWidth}px`,
-  }
-  for (const [name, value] of Object.entries(vars)) file.style.setProperty(name, value)
-}
-
-/** Sits in the file and runs before its first paint, once its height is known. */
-function LiftCard({ cardRef }: { cardRef: React.RefObject<HTMLButtonElement | null> }) {
-  const ref = useRef<HTMLSpanElement>(null)
-  useLayoutEffect(() => {
-    const file = ref.current?.closest<HTMLElement>(".file")
-    if (!file || !cardRef.current) return
-    alignWithCard(file, cardRef.current)
-    cardRef.current.style.visibility = "hidden" // it has left the board; its pin stays
-  }, [cardRef])
-  return <span ref={ref} hidden />
-}
-
-/** Kept apart from the open file, so opening one does not re-render the whole board mid-animation. */
+/** Kept apart from the open file, so opening one leaves the whole board untouched. */
 const Cards = memo(function Cards({
   activeCategory,
   boardRef,
@@ -423,57 +458,42 @@ const Cards = memo(function Cards({
   boardRef: React.RefObject<HTMLDivElement | null>
   onOpen: (index: number, card: HTMLButtonElement) => void
 }) {
-  const dragged = useRef(false)
+  const listRef = useRef<HTMLUListElement>(null)
+  const redraw = useRef(() => {})
+  const [offsets] = useState<Offsets>(() => new Map())
+  const onMove = useCallback(
+    (index: number, x: number, y: number) => {
+      offsets.set(index, { x, y })
+      redraw.current()
+    },
+    [offsets],
+  )
 
   // Mouse only: on touch screens dragging a card would stop the page from scrolling
   const [canDrag, setCanDrag] = useState(false)
   useEffect(() => setCanDrag(window.matchMedia("(pointer: fine)").matches), [])
 
   return (
-    <ul className="relative mt-8 grid grid-cols-2 gap-x-4 gap-y-9 sm:gap-x-8 md:grid-cols-3 lg:mt-10 lg:grid-cols-4 lg:gap-x-12 xl:grid-cols-5">
-      {projects.map((item, index) => {
-        const match = activeCategory === "All" || item.category === activeCategory
-        return (
+    <div className="relative mt-8 lg:mt-10">
+      <ul
+        ref={listRef}
+        className="grid grid-cols-2 gap-x-4 gap-y-9 sm:gap-x-8 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-12 xl:grid-cols-5"
+      >
+        {projects.map((project, index) => (
           <li
-            key={item.title}
-            className={cn("transition-opacity duration-300", !match && "opacity-25 max-md:hidden")}
+            key={project.title}
+            className={cn(
+              "transition-opacity duration-300",
+              activeCategory !== "All" && project.category !== activeCategory && "opacity-25 max-md:hidden",
+            )}
             style={{ paddingTop: drops[index % drops.length] }}
           >
-            <motion.button
-              type="button"
-              drag={canDrag}
-              dragConstraints={boardRef}
-              dragElastic={0.08}
-              dragTransition={{ bounceStiffness: 300, bounceDamping: 30, power: 0.12 }}
-              onDragStart={() => {
-                dragged.current = true
-              }}
-              onClick={(event) => {
-                // The click that ends a drag should not open the file
-                if (!dragged.current) onOpen(index, event.currentTarget)
-                dragged.current = false
-              }}
-              onPointerDown={() => {
-                dragged.current = false
-              }}
-              initial={{ rotate: tilts[index % tilts.length] * 5, y: -70 }}
-              whileInView={{ rotate: tilts[index % tilts.length], y: 0 }}
-              viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-              transition={{ type: "spring", stiffness: 130, damping: 12, delay: (index % 5) * 0.06 }}
-              whileHover={{ scale: 1.05, zIndex: 25 }}
-              whileDrag={{ scale: 1.08, zIndex: 25, cursor: "grabbing" }}
-              className="paper relative block w-full p-2.5 pb-4 text-left [transform-origin:50%_0] sm:p-3"
-            >
-              <span
-                data-pin={index}
-                className="visible absolute left-1/2 top-1 z-10 h-4 w-4 -translate-x-1/2 rounded-full bg-[radial-gradient(circle_at_35%_30%,#ff9c86,#b3201c_45%,#5e0f0d)] shadow-[2px_4px_4px_rgb(0_0_0/0.45)]"
-              />
-              <CardFace project={item} />
-            </motion.button>
+            <Card project={project} index={index} canDrag={canDrag} boardRef={boardRef} onMove={onMove} onOpen={onOpen} />
           </li>
-        )
-      })}
-    </ul>
+        ))}
+      </ul>
+      <EvidenceStrings listRef={listRef} offsets={offsets} redrawRef={redraw} activeCategory={activeCategory} />
+    </div>
   )
 })
 
@@ -486,23 +506,13 @@ export default function Projects() {
 
   const open = useCallback((index: number, card: HTMLButtonElement) => {
     cardRef.current = card
-    setAway(true)
     setOpenIndex(index)
   }, [])
 
   const close = () => {
     // The page may have been resized since the file was opened
-    if (fileRef.current && cardRef.current) alignWithCard(fileRef.current, cardRef.current)
+    if (fileRef.current && cardRef.current) zoomFrom(fileRef.current, cardRef.current)
     setOpenIndex(null)
-  }
-
-  // The card is back on the board once the file has finished turning over
-  const [away, setAway] = useState(false)
-  const onLanded = (event: Event) => {
-    event.preventDefault()
-    if (cardRef.current) cardRef.current.style.visibility = ""
-    cardRef.current?.focus({ preventScroll: true })
-    setAway(false)
   }
 
   // Kept while the dialog animates out
@@ -574,7 +584,6 @@ export default function Projects() {
           </svg>
         </Clue>
 
-        <EvidenceStrings boardRef={boardRef} paused={away} />
       </div>
 
       <Dialog.Root open={openIndex !== null} onOpenChange={(isOpen) => !isOpen && close()}>
@@ -582,14 +591,13 @@ export default function Projects() {
           <Dialog.Overlay className="file-backdrop fixed inset-0 z-[70] bg-black/75" />
           <Dialog.Content
             ref={fileRef}
-            onCloseAutoFocus={onLanded}
-            className="file on-paper fixed inset-0 z-[71] m-auto h-fit w-[min(94vw,44rem)]"
+            onCloseAutoFocus={(event) => {
+              event.preventDefault()
+              cardRef.current?.focus({ preventScroll: true })
+            }}
+            className="file on-paper fixed inset-0 z-[71] m-auto flex h-fit max-h-[88svh] w-[min(94vw,44rem)]"
           >
-            <LiftCard cardRef={cardRef} />
-            <div aria-hidden="true" className="file-front paper p-2.5 pb-4 sm:p-3">
-              <CardFace project={project} />
-            </div>
-            <div className="file-back paper relative flex max-h-[88svh]">
+            <ZoomOrigin cardRef={cardRef} />
             <Dialog.Close aria-label="Close file" className="absolute right-4 top-4 z-10 p-2 transition-colors hover:text-blood">
               <X className="h-6 w-6" />
             </Dialog.Close>
@@ -638,7 +646,6 @@ export default function Projects() {
                   )}
                 </div>
               )}
-            </div>
             </div>
           </Dialog.Content>
         </Dialog.Portal>
