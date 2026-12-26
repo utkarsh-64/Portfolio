@@ -296,17 +296,31 @@ export class Fluid {
 export function animateWhileVisible(element: Element, frame: (dt: number, time: number) => void) {
   let id = 0
   let last = 0
+  let previous = 0
+  let count = 0
+  let strain = 0
+  let every = 1 // draw on every nth screen frame
   const tick = (now: number) => {
+    id = requestAnimationFrame(tick)
+    // If the computer keeps missing frames, draw less often so the rest of the page stays smooth
+    const slow = previous > 0 && now - previous > 24
+    previous = now
+    strain = slow ? strain + 1 : Math.max(0, strain - 0.5)
+    if (strain > 30 && every < 4) {
+      every++
+      strain = 0
+    }
+    if (++count % every) return
     const dt = Math.min((now - last) / 1000, 1 / 30)
     last = now
     frame(dt, now / 1000)
-    id = requestAnimationFrame(tick)
   }
   const observer = new IntersectionObserver((entries) => {
     cancelAnimationFrame(id)
     // Several changes can arrive together after a quick scroll; only the latest one counts
     if (entries[entries.length - 1].isIntersecting) {
       last = performance.now()
+      previous = 0
       id = requestAnimationFrame(tick)
     }
   })
