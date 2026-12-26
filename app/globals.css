@@ -165,6 +165,20 @@
   .cork:hover .board-lamp { opacity: 1; }
   .cork:has([data-file-open]) .board-lamp { display: none; }
 
+  /* The opening scene ends in solid night. This lets the lantern's light and wallpaper come up slowly
+     below it, where they would otherwise start at a hard line. */
+  .out-of-night { isolation: isolate; }
+
+  .out-of-night::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: 20rem;
+    pointer-events: none;
+    background: linear-gradient(theme("colors.night"), rgb(12 22 24 / 0.92) 18%, rgb(12 22 24 / 0.7) 40%, rgb(12 22 24 / 0.34) 65%, rgb(12 22 24 / 0.1) 85%, transparent);
+  }
+
   /* Fog that parts to reveal the section under it, see fog-bank.tsx. Two halves draw aside and a
      thinner veil in the middle lifts. */
   .fog-bank { position: relative; z-index: 30; height: 0; pointer-events: none; }
@@ -174,20 +188,20 @@
     position: absolute;
     top: -16vh;
     height: 115vh;
-    opacity: 0.85;
     background: url("/fog-bank.webp") center / 100% 100% no-repeat;
     will-change: transform, opacity;
   }
 
   .fog-bank > :nth-child(1) { left: -30%; width: 100%; }
   .fog-bank > :nth-child(2) { right: -30%; width: 100%; transform: scaleX(-1); }
-  .fog-bank > :nth-child(3) { left: -5%; width: 110%; opacity: 0.6; }
-  .fog-bank[data-fog] > div { display: block; }
+  .fog-bank > :nth-child(3) { left: -5%; width: 110%; opacity: 0.75; }
+  .fog-bank:is([data-fog="waiting"], [data-fog="parting"]) > div { display: block; }
+  .fog-bank-low > div { height: 78vh; } /* over a short section */
 
-  .fog-bank[data-fog="parting"] > div { opacity: 0; transition: transform 3.2s cubic-bezier(0.35, 0, 0.25, 1), opacity 2.6s cubic-bezier(0.4, 0, 0.5, 1); }
+  .fog-bank[data-fog="parting"] > div { opacity: 0; transition: transform 3.4s cubic-bezier(0.35, 0, 0.25, 1), opacity 2.8s cubic-bezier(0.45, 0, 0.5, 1); }
   .fog-bank[data-fog="parting"] > :nth-child(1) { transform: translateX(-52%) scale(1.12); }
   .fog-bank[data-fog="parting"] > :nth-child(2) { transform: translateX(52%) scale(-1.12, 1.12); }
-  .fog-bank[data-fog="parting"] > :nth-child(3) { transform: translateY(-9%) scale(1.25); transition-duration: 3.2s, 1.9s; }
+  .fog-bank[data-fog="parting"] > :nth-child(3) { transform: translateY(-9%) scale(1.25); transition-duration: 3.4s, 2s; }
 
   /* The place of a card on the board, which swings around its pin when the card is first seen */
   .slot {

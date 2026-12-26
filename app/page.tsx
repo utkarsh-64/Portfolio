@@ -21,6 +21,7 @@ export default function Portfolio() {
         <SiteHeader />
         <main className="relative overflow-x-clip">
           <Hero />
+          <FogBank className="fog-bank-low" />
           <DataQuote />
           <FogBank />
           <About />
