@@ -163,11 +163,6 @@ export class Fluid {
     if (this.opts.light) Object.assign(this.opts.light, position)
   }
 
-  /** How quickly the dye disappears from now on, per second */
-  fadeDye(rate: number) {
-    this.opts.dyeFade = rate
-  }
-
   /** Push the fluid at (x, y) with force (dx, dy) and add dye there. Coordinates 0–1, origin bottom left. */
   splat(x: number, y: number, dx: number, dy: number, dye: Vec3, radius = 0.003) {
     const push = (pair: Pair, value: Vec3) => {
