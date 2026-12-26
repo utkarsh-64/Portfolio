@@ -11,7 +11,7 @@ export default function Hero() {
       className="bg-gradient-to-b from-[#1b5e3b] to-background lg:rounded-t-lg"
     >
       <div className="mx-auto max-w-6xl px-4 pb-8 pt-20 sm:px-8 sm:pt-32 lg:pt-40">
-        <p className="font-medium">AI/ML Student &amp; Data Science Enthusiast</p>
+        <p className="font-medium">Data Science &amp; AI/ML</p>
         <h1
           id="home-title"
           className="mt-3 text-[clamp(3rem,9vw,6.5rem)] font-black leading-[0.95] tracking-tighter"

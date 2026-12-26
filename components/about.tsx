@@ -6,14 +6,14 @@ const educationData = [
     degree: "B.Tech in AI/ML",
     institution: "Symbiosis Institute of Technology, Pune",
     gpa: "8.60",
-    status: "Third Year",
+    duration: "July 2023 – Present",
     color: "#1e3264",
   },
   {
     degree: "Diploma in Data Science",
-    institution: "IIT Chennai",
+    institution: "Indian Institute of Technology Madras",
     gpa: "8.05",
-    status: "Ongoing",
+    duration: "Jan 2023 – Jan 2026",
     color: "#8c1932",
   },
 ]
@@ -23,7 +23,7 @@ export default function About() {
     <Section
       id="about"
       title="About"
-      description="A passionate AI/ML student developer pursuing dual degrees, with a focus on building intelligent solutions."
+      description="A passionate AI/ML student developer with a diploma in data science, focused on building intelligent solutions."
     >
       <div className="grid gap-4 md:grid-cols-2">
         {educationData.map((edu) => (
@@ -33,7 +33,7 @@ export default function About() {
               <h3 className="font-bold sm:text-lg">{edu.degree}</h3>
               <p className="text-sm text-muted-foreground">{edu.institution}</p>
               <p className="mt-1 text-sm text-muted-foreground">
-                {edu.status} • GPA <span className="font-semibold text-foreground">{edu.gpa}</span>
+                {edu.duration} • GPA <span className="font-semibold text-foreground">{edu.gpa}</span>
               </p>
             </div>
           </div>

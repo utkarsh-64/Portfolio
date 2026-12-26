@@ -1,58 +1,44 @@
-import { Brain, Code, Users, Wrench } from "lucide-react"
-import { Section } from "@/components/section"
+import { BadgeCheck, Code, Library, Monitor, Users, Wrench } from "lucide-react"
+import { Chip, Section } from "@/components/section"
 
 const skillCategories = [
+  { name: "Languages", icon: Code, skills: ["Python", "SQL"] },
   {
-    name: "Programming",
-    icon: Code,
+    name: "Libraries",
+    icon: Library,
     skills: [
-      { name: "Python", level: 90 },
-      { name: "SQL", level: 85 },
-      { name: "R", level: 75 },
-      { name: "Java", level: 50 },
-      { name: "C", level: 70 },
-      { name: "HTML", level: 65 },
+      "scikit-learn",
+      "Pandas",
+      "NumPy",
+      "statsmodels",
+      "TensorFlow",
+      "Matplotlib",
+      "Plotly",
+      "PySpark",
+      "Flask",
+      "BeautifulSoup",
     ],
   },
+  { name: "Tools", icon: Wrench, skills: ["GitHub", "MySQL", "Power BI", "Excel", "VectorDBs (Pinecone)"] },
+  { name: "Platforms", icon: Monitor, skills: ["Windows", "Linux", "GCP", "Streamlit Cloud"] },
   {
-    name: "ML/AI Frameworks",
-    icon: Brain,
+    name: "Certifications",
+    icon: BadgeCheck,
     skills: [
-      { name: "Scikit-learn", level: 85 },
-      { name: "TensorFlow", level: 60 },
-      { name: "NLTK", level: 60 },
-      { name: "PySpark", level: 75 },
+      "SQL Advanced (HackerRank)",
+      "Accenture Data Analytics (Forage)",
+      "OCI (Foundation)",
+      "NCA (Foundation)",
     ],
   },
-  {
-    name: "Tools & Platforms",
-    icon: Wrench,
-    skills: [
-      { name: "GitHub", level: 80 },
-      { name: "PowerBI", level: 85 },
-      { name: "Tableau", level: 80 },
-      { name: "GCP", level: 75 },
-      { name: "Streamlit", level: 70 }
-    ],
-  },
-  // {
-  //   name: "Databases",
-  //   icon: Database,
-  //   skills: [
-  //     { name: "PostgreSQL", level: 85 },
-  //     { name: "MySQL", level: 90 },
-  //     { name: "SQLite", level: 85 },
-  //   ],
-  // },
   {
     name: "Soft Skills",
     icon: Users,
     skills: [
-      // { name: "Leadership", level: 90 },
-      // { name: "Public Speaking", level: 85 },
-      { name: "Event Management", level: 88 },
-      { name: "Time Management", level: 85 },
-      { name: "Writing", level: 80 },
+      "Problem Solving",
+      "Cross-functional Collaboration",
+      "Communication & Presentation",
+      "Attention to Detail",
     ],
   },
 ]
@@ -62,23 +48,19 @@ export default function Skills() {
     <Section
       id="skills"
       title="Skills"
-      description="Programming languages, ML frameworks, tools and the soft skills that tie them together."
+      description="Languages, libraries, tools and certifications, plus the soft skills that tie them together."
     >
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {skillCategories.map(({ name, icon: Icon, skills }) => (
           <div key={name} className="rounded-md bg-card p-5">
             <h3 className="flex items-center gap-3 font-bold">
-              <Icon className="h-5 w-5 text-muted-foreground" />
+              <Icon className="h-5 w-5 text-primary" />
               {name}
             </h3>
-            <ul className="mt-4 space-y-3">
+            <ul className="mt-4 flex flex-wrap gap-2">
               {skills.map((skill) => (
-                <li key={skill.name} className="grid grid-cols-[7.5rem_1fr_2.5rem] items-center gap-3 text-sm">
-                  <span>{skill.name}</span>
-                  <span aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-[#4d4d4d]">
-                    <span className="block h-full rounded-full bg-primary" style={{ width: `${skill.level}%` }} />
-                  </span>
-                  <span className="text-right tabular-nums text-muted-foreground">{skill.level}%</span>
+                <li key={skill} className="flex">
+                  <Chip>{skill}</Chip>
                 </li>
               ))}
             </ul>

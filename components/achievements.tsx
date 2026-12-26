@@ -1,7 +1,15 @@
-import { Award, Star, Trophy } from "lucide-react"
+import { Award, Globe, Star, Trophy } from "lucide-react"
 import { Cover, Section } from "@/components/section"
 
 const achievements = [
+  {
+    title: "Youth Exchange Program",
+    event: "International program, Russia",
+    description:
+      "Selected for an international youth exchange program in Russia to participate in a course on Geospatial Technology and AI.",
+    icon: Globe,
+    color: "#8c1932",
+  },
   {
     title: "Grand Finalist",
     event: "New India Vibrant Hackathon 2023",
@@ -12,7 +20,7 @@ const achievements = [
   },
   {
     title: "Finalist",
-    event: "Ideathon at BITS Pilani, Goa Campus",
+    event: "Entrepreneurship Summit, BITS Pilani Goa Campus",
     description:
       "Selected as finalist in prestigious entrepreneurial competition, demonstrating business acumen and innovative thinking in technology solutions.",
     icon: Award,
@@ -35,7 +43,7 @@ export default function Achievements() {
       title="Achievements"
       description="Recognition for academics, innovation and competitive work."
     >
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {achievements.map((achievement) => (
           <div key={achievement.title} className="rounded-md bg-card p-5">
             <Cover icon={achievement.icon} color={achievement.color} className="h-20 w-20" />
