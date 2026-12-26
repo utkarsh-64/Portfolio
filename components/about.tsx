@@ -5,14 +5,14 @@ const educationData = [
   {
     degree: "B.Tech in AI/ML",
     institution: "Symbiosis Institute of Technology, Pune",
-    gpa: "8.70",
+    gpa: "8.60",
     status: "Third Year",
     color: "#1e3264",
   },
   {
     degree: "Diploma in Data Science",
     institution: "IIT Chennai",
-    gpa: "7.55",
+    gpa: "8.05",
     status: "Ongoing",
     color: "#8c1932",
   },
