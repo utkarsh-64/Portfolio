@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef } from "react"
-import { prefersReducedMotion } from "@/lib/fluid"
+import { prefersReducedMotion } from "@/lib/motion"
 
 const PRINTS = 14
 const STEP = 58 // px of pointer travel between two prints

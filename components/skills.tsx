@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Chapter } from "@/components/chapter"
 import { Clue } from "@/components/clues"
-import { Fluid, animateWhileVisible, prefersReducedMotion } from "@/lib/fluid"
+import { Fluid, animateWhileVisible } from "@/lib/fluid"
+import { prefersReducedMotion } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 type Rgb = [number, number, number]

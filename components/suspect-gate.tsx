@@ -4,7 +4,7 @@ import type React from "react"
 import { useEffect, useRef, useState } from "react"
 import { animate } from "framer-motion"
 import { Adler, Hound, Moran, Moriarty, PrimeSuspect } from "@/components/portraits"
-import { prefersReducedMotion } from "@/lib/fluid"
+import { prefersReducedMotion } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 export const SHOW_LINE_UP = "show-line-up"

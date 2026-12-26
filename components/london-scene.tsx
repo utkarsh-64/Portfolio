@@ -62,21 +62,19 @@ export function Sky() {
   )
 }
 
-/** Parliament and St Paul's. The clock shows the actual time in London. */
+/** Parliament and St Paul's. The clock shows the time where the visitor is. */
 export function Skyline() {
   const [time, setTime] = useState<{ h: number; m: number } | null>(null)
 
   useEffect(() => {
     const update = () => {
-      const [h, m] = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", minute: "2-digit" })
-        .format(new Date())
-        .split(":")
-        .map(Number)
-      setTime({ h, m })
+      const now = new Date()
+      setTime({ h: now.getHours(), m: now.getMinutes() })
+      id = window.setTimeout(update, 60_050 - (now.getTime() % 60_000)) // right as the minute turns
     }
+    let id = 0
     update()
-    const id = setInterval(update, 10_000)
-    return () => clearInterval(id)
+    return () => window.clearTimeout(id)
   }, [])
 
   const spires = [700, 742, 784, 826, 868]

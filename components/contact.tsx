@@ -5,6 +5,7 @@ import emailjs from "emailjs-com"
 import { useState } from "react"
 import { motion } from "framer-motion"
 import { Download, Github, Linkedin, Mail, MapPin, Phone } from "lucide-react"
+import { MotionSwitch } from "@/components/motion-choice"
 import { useToast } from "@/hooks/use-toast"
 import { links } from "@/lib/site"
 
@@ -179,6 +180,7 @@ export default function Contact() {
 
       <footer className="mx-auto mt-24 flex max-w-7xl flex-wrap justify-between gap-x-10 gap-y-2 px-4 pt-6 text-sm text-muted-foreground sm:px-6">
         <p>Utkarsh Lakhani, Pune</p>
+        <MotionSwitch />
         <p>With thanks to Sir Arthur Conan Doyle</p>
       </footer>
     </section>

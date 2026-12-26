@@ -56,13 +56,12 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    html {
+    html:not([data-motion="on"]) {
       scroll-behavior: auto;
     }
 
-    *,
-    *::before,
-    *::after {
+    /* Unless the visitor has turned the animations on, see motion-choice.tsx */
+    html:not([data-motion="on"]) :is(*, *::before, *::after) {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;

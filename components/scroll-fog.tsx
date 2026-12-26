@@ -1,15 +1,17 @@
 "use client"
 
 import { useEffect, useRef } from "react"
-import { Fluid, animateWhileVisible, prefersReducedMotion } from "@/lib/fluid"
+import { Fluid, animateWhileVisible } from "@/lib/fluid"
+import { prefersReducedMotion } from "@/lib/motion"
 
-const LINGER = 7500 // ms after the last scroll until the fog has gone and the simulation can sleep
+const LINGER = 4500 // ms after the last scroll until the fog has gone and the simulation can sleep
 const PUFF = 0.022 // size of one puff
+const AMOUNT = 34 // puffs for one screen height of scrolling
 
 /**
- * Fog that hangs along the bottom of the screen while the reader scrolls down, so the page comes up out
- * of it. Every new section brings a thick bank, which parts as the reader scrolls on into it. The
- * pointer lights the fog and wipes it away. It clears when the scrolling stops, and then nothing runs.
+ * A bank of fog that hangs over each new section as it comes up from the bottom of the screen, and
+ * parts as the reader scrolls on into it, so the text is clear by the time it is read. The pointer
+ * lights the fog and wipes it away. Once it has cleared nothing runs.
  */
 export default function ScrollFog() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -77,29 +79,26 @@ export default function ScrollFog() {
           if (top > 0 && top < height) edge = 1 - top / height
         }
 
-        const arriving = edge < 0.6
-        if (travelled > 0) {
-          // The amount follows the distance, not the number of frames, so that it is as thick for a
-          // quick flick of the wheel as for a slow scroll
-          owed = Math.min(20, owed + (travelled / height) * (arriving ? 27 : 9))
+        if (travelled > 0 && edge < 0.55) {
+          // Coming into view. The amount follows the distance, not the number of frames, so that it is
+          // as thick for a quick flick of the wheel as for a slow scroll.
+          owed = Math.min(12, owed + (travelled / height) * AMOUNT)
           const puffs = Math.min(6, Math.floor(owed))
-          const thickness = puffs ? 0.55 * Math.min(2, owed / puffs) : 0
-          const top = arriving ? Math.max(0.3, edge + 0.08) : 0.3
+          const thickness = puffs ? 0.5 * Math.min(2, owed / puffs) : 0
           for (let i = 0; i < puffs; i++) {
-            const drift = (Math.random() - 0.5) * 60
-            fluid.splat(Math.random() * 1.1 - 0.05, Math.random() * top - 0.04, drift, 10 + Math.random() * 20, [thickness, 0, 0], PUFF)
+            const y = Math.random() * Math.max(0.2, edge) - 0.04
+            fluid.splat(Math.random() * 1.1 - 0.05, y, (Math.random() - 0.5) * 60, 10 + Math.random() * 20, [thickness, 0, 0], PUFF)
           }
           if (puffs) owed = Math.max(0, owed - puffs * 2)
-          if (!arriving && edge < 1.5) {
-            // Scrolled into: the bank parts to both sides
-            const push = Math.min(80, 20 + travelled)
-            const y = 0.45 + Math.random() * 0.4
-            fluid.splat(0.38, y, -push, 6, [0, 0, 0], 0.05)
-            fluid.splat(0.62, y, push, 6, [0, 0, 0], 0.05)
-          }
+        } else if (travelled > 0 && edge < 1.5) {
+          // Scrolled into: the bank parts to both sides
+          const push = Math.min(80, 20 + travelled)
+          const y = 0.35 + Math.random() * 0.4
+          fluid.splat(0.38, y, -push, 6, [0, 0, 0], 0.05)
+          fluid.splat(0.62, y, push, 6, [0, 0, 0], 0.05)
         }
         const idle = performance.now() - lastScroll
-        fluid.fadeDye(idle < 250 ? 0.4 : idle < 4500 ? 0.8 : 1.5)
+        fluid.fadeDye(idle < 250 && edge < 0.55 ? 0.45 : 1.2)
 
         for (const [clientX, clientY] of moves) {
           const x = clientX / window.innerWidth

@@ -3,7 +3,7 @@
 import type React from "react"
 import { motion } from "framer-motion"
 import { Clue } from "@/components/clues"
-import { PrimeSuspect } from "@/components/portraits"
+import Fingerprint from "@/components/fingerprint"
 
 const educationData = [
   {
@@ -60,7 +60,7 @@ export default function About() {
               <svg viewBox="0 0 30 80" aria-hidden="true" className="absolute -top-7 left-8 w-6 text-[#6f7475]">
                 <path d="M8 20v44a7 7 0 0 0 14 0V14a9 9 0 0 0-18 0v42" fill="none" stroke="currentColor" strokeWidth="3" />
               </svg>
-              <PrimeSuspect />
+              <Fingerprint />
               <p className="absolute inset-x-0 bottom-3 text-center font-type text-sm">Exhibit A</p>
             </div>
             <span aria-hidden="true" className="stamp mt-8 -rotate-6 text-sm md:text-base">
