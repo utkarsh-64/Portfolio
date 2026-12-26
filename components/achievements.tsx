@@ -42,7 +42,7 @@ export default function Achievements() {
 
   return (
     <section ref={ref} id="achievements" aria-labelledby="achievements-title" className="relative px-3 py-20 sm:px-6 sm:py-28">
-      <motion.div style={{ rotate, scale }} className="paper on-paper mx-auto max-w-6xl px-5 py-8 sm:px-12 sm:py-12">
+      <motion.div style={{ rotate, scale, willChange: "transform" }} className="paper on-paper mx-auto max-w-6xl px-5 py-8 sm:px-12 sm:py-12">
         <p aria-hidden="true" className="text-center font-masthead text-[clamp(2rem,7.4vw,5.5rem)] leading-none">
           The Baker Street Gazette
         </p>

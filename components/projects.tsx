@@ -347,6 +347,46 @@ function ZoomOrigin({ cardRef }: { cardRef: React.RefObject<HTMLButtonElement | 
   return <span ref={ref} hidden />
 }
 
+/**
+ * Keeps the page still and focus inside while a file is open. Radix can do both, but only by changing
+ * styles on the whole page, which holds up the zoom for a moment on slower computers.
+ */
+function HoldPage() {
+  const ref = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    const file = ref.current?.closest<HTMLElement>(".file")
+    const sheet = file?.querySelector<HTMLElement>(".file-info")
+    if (!file || !sheet) return
+
+    const onScroll = (event: Event) => {
+      const scrollable = sheet.scrollHeight > sheet.clientHeight
+      if (!scrollable || !sheet.contains(event.target as Node)) event.preventDefault()
+    }
+    const onKey = (event: KeyboardEvent) => {
+      const steps: Record<string, number> = { ArrowDown: 60, ArrowUp: -60, PageDown: 400, PageUp: -400, Home: -1e5, End: 1e5 }
+      if (event.key in steps) {
+        event.preventDefault()
+        sheet.scrollBy({ top: steps[event.key] })
+      } else if (event.key === "Tab") {
+        const stops = [...file.querySelectorAll<HTMLElement>("button, a[href]")]
+        const edge = event.shiftKey ? stops[0] : stops[stops.length - 1]
+        if (document.activeElement !== edge) return
+        event.preventDefault()
+        stops[event.shiftKey ? stops.length - 1 : 0].focus()
+      }
+    }
+    document.addEventListener("wheel", onScroll, { passive: false })
+    document.addEventListener("touchmove", onScroll, { passive: false })
+    document.addEventListener("keydown", onKey)
+    return () => {
+      document.removeEventListener("wheel", onScroll)
+      document.removeEventListener("touchmove", onScroll)
+      document.removeEventListener("keydown", onKey)
+    }
+  }, [])
+  return <span ref={ref} hidden />
+}
+
 function Card({
   project,
   index,
@@ -388,12 +428,8 @@ function Card({
       onPointerDown={() => {
         dragged.current = false
       }}
-      initial={{ rotate: tilt + (index % 2 ? 7 : -7) }}
-      whileInView={{ rotate: tilt }}
-      viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-      transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
       whileDrag={{ zIndex: 25, cursor: "grabbing" }}
-      style={{ x, y, originX: 0.5, originY: `${PIN_Y}px` }}
+      style={{ x, y, rotate: tilt, originX: 0.5, originY: `${PIN_Y}px` }}
       aria-label={`${project.title}, ${project.category}. Open file`}
       className="case paper relative block w-full p-1.5 text-left sm:p-2"
     >
@@ -459,6 +495,22 @@ const Cards = memo(function Cards({
   const [canDrag, setCanDrag] = useState(false)
   useEffect(() => setCanDrag(window.matchMedia("(pointer: fine)").matches), [])
 
+  // Cards swing to rest on their pins as they come into view
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const { isIntersecting, target } of entries) {
+          if (!isIntersecting) continue
+          target.classList.add("hung")
+          observer.unobserve(target)
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px" },
+    )
+    for (const slot of listRef.current?.children ?? []) observer.observe(slot)
+    return () => observer.disconnect()
+  }, [])
+
   return (
     <div className="relative mt-8 lg:mt-10">
       <ul
@@ -469,11 +521,17 @@ const Cards = memo(function Cards({
           <li
             key={project.title}
             className={cn(
-              "transition-opacity duration-300",
+              "slot",
               index === 0 ? "col-span-2" : wide.has(index) && "xl:col-span-2",
               activeCategory !== "All" && project.category !== activeCategory && "opacity-25 max-md:hidden",
             )}
-            style={{ paddingTop: drops[index % drops.length] }}
+            style={
+              {
+                paddingTop: drops[index % drops.length],
+                "--pin": `${drops[index % drops.length] + PIN_Y}px`,
+                "--swing": index % 2 ? "7deg" : "-7deg",
+              } as React.CSSProperties
+            }
           >
             <Card project={project} index={index} canDrag={canDrag} boardRef={boardRef} onMove={onMove} onOpen={onOpen} />
           </li>
@@ -575,11 +633,12 @@ export default function Projects() {
 
       </div>
 
-      <Dialog.Root open={openIndex !== null} onOpenChange={(isOpen) => !isOpen && close()}>
+      <Dialog.Root modal={false} open={openIndex !== null} onOpenChange={(isOpen) => !isOpen && close()}>
         <Dialog.Portal>
-          <Dialog.Overlay className="file-backdrop fixed inset-0 z-[70] bg-black/75" />
+          <div data-state={openIndex !== null ? "open" : "closed"} className="file-backdrop fixed inset-0 z-[70] bg-black/75" />
           <Dialog.Content
             ref={fileRef}
+            aria-modal="true"
             onCloseAutoFocus={(event) => {
               event.preventDefault()
               if (boardRef.current) delete boardRef.current.dataset.fileOpen
@@ -589,6 +648,7 @@ export default function Projects() {
             className="file on-paper fixed inset-0 z-[71] m-auto flex h-fit max-h-[88svh] w-[min(94vw,44rem)] overflow-hidden"
           >
             <ZoomOrigin cardRef={cardRef} />
+            <HoldPage />
             <Dialog.Close aria-label="Close file" className="absolute right-3 top-3 z-10 rounded-full bg-ink/80 p-2 text-paper transition-colors hover:bg-blood">
               <X className="h-6 w-6" />
             </Dialog.Close>

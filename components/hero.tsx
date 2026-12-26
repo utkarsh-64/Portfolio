@@ -22,24 +22,24 @@ export default function Hero() {
 
   return (
     <section ref={ref} id="home" aria-labelledby="home-title" className="relative h-svh min-h-[600px] overflow-hidden">
-      <motion.div className="absolute inset-0" style={{ y: sky }}>
+      <motion.div className="absolute inset-0" style={{ y: sky, willChange: "transform" }}>
         <Stage>
           <Sky />
         </Stage>
       </motion.div>
-      <motion.div className="absolute inset-0" style={{ y: skyline }}>
+      <motion.div className="absolute inset-0" style={{ y: skyline, willChange: "transform" }}>
         <Stage>
           <Skyline />
         </Stage>
       </motion.div>
-      <motion.div className="absolute inset-0" style={{ y: rooftops }}>
+      <motion.div className="absolute inset-0" style={{ y: rooftops, willChange: "transform" }}>
         <Stage>
           <Rooftops />
           <BakerStreetWindow />
         </Stage>
       </motion.div>
       <Fog />
-      <motion.div className="pointer-events-none absolute inset-0 origin-[80%_60%]" style={{ scale: street }}>
+      <motion.div className="pointer-events-none absolute inset-0 origin-[80%_60%]" style={{ scale: street, willChange: "transform" }}>
         <Stage>
           <Street />
         </Stage>
@@ -48,7 +48,7 @@ export default function Hero() {
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-night/80 via-night/40 to-transparent lg:via-night/25" />
 
       <motion.div
-        style={{ y: title }}
+        style={{ y: title, willChange: "transform" }}
         className="pointer-events-none relative mx-auto flex h-full max-w-7xl flex-col justify-center px-4 pb-24 pt-14 sm:px-6"
       >
         <p className="font-type text-gas sm:text-lg">The curious case of</p>

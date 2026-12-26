@@ -37,15 +37,10 @@ export default function Fog() {
     }
 
     let pointer: { x: number; y: number } | null = null
-    const pending: [number, number, number, number][] = []
+    let moves: [number, number][] = []
     const onMove = (event: PointerEvent) => {
-      const box = canvas.getBoundingClientRect()
-      const x = (event.clientX - box.left) / box.width
-      const y = 1 - (event.clientY - box.top) / box.height
-      if (pointer && x >= 0 && x <= 1 && y >= 0 && y <= 1) {
-        pending.push([x, y, (x - pointer.x) * 5200, (y - pointer.y) * 5200])
-      }
-      pointer = { x, y }
+      moves.push([event.clientX, event.clientY])
+      if (moves.length > 6) moves.shift()
     }
     const onResize = () => {
       fluid.resize()
@@ -56,9 +51,18 @@ export default function Fog() {
 
     let nextPuff = 0
     const stop = animateWhileVisible(canvas, (dt, time) => {
-      for (const [x, y, dx, dy] of pending.splice(0).slice(-6)) {
-        // Negative dye thins the fog where the pointer passes
-        fluid.splat(x, y, dx, dy, [-0.12, 0, 0], 0.004)
+      if (moves.length) {
+        const box = canvas.getBoundingClientRect()
+        for (const [clientX, clientY] of moves) {
+          const x = (clientX - box.left) / box.width
+          const y = 1 - (clientY - box.top) / box.height
+          // Negative dye thins the fog where the pointer passes
+          if (pointer && x >= 0 && x <= 1 && y >= 0 && y <= 1) {
+            fluid.splat(x, y, (x - pointer.x) * 5200, (y - pointer.y) * 5200, [-0.12, 0, 0], 0.004)
+          }
+          pointer = { x, y }
+        }
+        moves = []
       }
       if (time > nextPuff) {
         nextPuff = time + 0.22

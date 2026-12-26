@@ -81,7 +81,7 @@
     background-color: theme("colors.paper.DEFAULT");
     background-image:
       radial-gradient(110% 100% at 50% 45%, transparent 60%, rgb(130 92 38 / 0.22)),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7 .5' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .28 0 0 0 0 .12 0 0 0 .5 -.16'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)'/%3E%3C/svg%3E");
+      url("/paper-grain.webp");
     color: theme("colors.ink");
     box-shadow:
       0 1px 0 rgb(255 255 255 / 0.35) inset,
@@ -92,7 +92,7 @@
     background-color: theme("colors.cork");
     background-image:
       radial-gradient(100% 80% at 50% 45%, transparent 40%, rgb(35 18 6 / 0.55)),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .1 0 0 0 0 .03 0 0 0 1.5 -.62'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23c)'/%3E%3C/svg%3E");
+      url("/cork-grain.webp");
   }
 
   /* Rubber stamp */
@@ -115,15 +115,49 @@
     }
   }
 
-  /* Wallpaper only the visitor's lantern can pick out */
-  .lantern {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='160' fill='none' stroke='%23f5c65d' stroke-width='1.3'%3E%3Cpath id='a' d='M60 8c14 18 26 26 26 44S74 84 60 96C46 84 34 70 34 52S46 26 60 8Zm0 16c8 12 14 18 14 29S67 74 60 82c-7-8-14-18-14-29s6-17 14-29Zm0 72v24M60 104c-10-8-24-6-28 4s8 14 14 8M60 104c10-8 24-6 28 4s-8 14-14 8M60 40v26'/%3E%3Cpath d='M0 88c14 18 26 26 26 44S14 164 0 176M120 88c-14 18-26 26-26 44s12 32 26 44M0 104c8 12 14 18 14 29s-7 21-14 29M120 104c-8 12-14 18-14 29s7 21 14 29M0 16c10 8 24 6 28-4M120 16c-10 8-24 6-28-4'/%3E%3C/svg%3E");
-    mask-image: radial-gradient(circle 300px at var(--x, 50vw) var(--y, 40vh), rgb(0 0 0 / 0.3), rgb(0 0 0 / 0.1) 55%, transparent);
+  /* Wallpaper only the visitor's lantern can pick out. Each part moves with a transform. */
+  .lantern-glow,
+  .lantern-pool {
+    position: absolute;
+    border-radius: 50%;
+    transform: translate(50vw, 40vh);
+    will-change: transform;
   }
 
   .lantern-glow {
-    background: radial-gradient(circle 420px at var(--x, 50vw) var(--y, 40vh), rgb(245 198 93 / 0.1), transparent);
+    inset: -420px auto auto -420px;
+    width: 840px;
+    height: 840px;
+    background: radial-gradient(circle closest-side, rgb(245 198 93 / 0.1), transparent);
   }
+
+  .lantern-pool {
+    inset: -300px auto auto -300px;
+    width: 600px;
+    height: 600px;
+    overflow: hidden;
+    mask-image: radial-gradient(circle closest-side, rgb(0 0 0 / 0.3), rgb(0 0 0 / 0.1) 55%, transparent);
+  }
+
+  .lantern-wallpaper {
+    position: absolute;
+    left: 300px;
+    top: 300px;
+    width: 100vw;
+    height: 100vh;
+    transform: translate(-50vw, -40vh);
+    will-change: transform;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='160' fill='none' stroke='%23f5c65d' stroke-width='1.3'%3E%3Cpath id='a' d='M60 8c14 18 26 26 26 44S74 84 60 96C46 84 34 70 34 52S46 26 60 8Zm0 16c8 12 14 18 14 29S67 74 60 82c-7-8-14-18-14-29s6-17 14-29Zm0 72v24M60 104c-10-8-24-6-28 4s8 14 14 8M60 104c10-8 24-6 28 4s-8 14-14 8M60 40v26'/%3E%3Cpath d='M0 88c14 18 26 26 26 44S14 164 0 176M120 88c-14 18-26 26-26 44s12 32 26 44M0 104c8 12 14 18 14 29s-7 21-14 29M120 104c-8 12-14 18-14 29s7 21 14 29M0 16c10 8 24 6 28-4M120 16c-10 8-24 6-28-4'/%3E%3C/svg%3E");
+  }
+
+  /* The place of a card on the board, which swings around its pin when the card is first seen */
+  .slot {
+    transform-origin: 50% var(--pin);
+    rotate: var(--swing);
+    transition: opacity 0.3s, rotate 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .slot.hung { rotate: none; }
 
   /* Project cards. With a mouse or keyboard, only the title shows until the card is pointed at: then
      the picture drifts up, the shade deepens and the description rises into place. */
@@ -165,8 +199,10 @@
 
   /* While a file is open its card keeps the state it was clicked in, and no other card reacts, so
      nothing is redrawn behind the zoom. */
-  [data-file-open] .case { pointer-events: none; }
-  [data-file-open] .case * { transition: none !important; }
+  [data-file-open] :is(.case-art, .case-shade, .case-content, .case-details) { transition: none !important; }
+
+  /* Only the thin border of a card shows any paper, so it goes without the grain */
+  .case.paper { background-image: none; }
 
   /* A project file zooms out of its card to the middle of the screen, and back again. Only
      transform and opacity change, and the sheet has no paper grain, so there is nothing to repaint.
@@ -184,7 +220,7 @@
   }
 
   .file-art { height: var(--art); transform: translateY(calc(var(--art) * -0.09)); }
-  .file-info { position: relative; padding-top: var(--peek); color-scheme: light; }
+  .file-info { position: relative; padding-top: var(--peek); color-scheme: light; overscroll-behavior: contain; }
   .file-sheet { background: theme("colors.paper.DEFAULT"); box-shadow: 0 -10px 24px -8px rgb(0 0 0 / 0.5); }
 
   /* The sheet moves together with its scroll container, so no scrollbar flashes up on the way */
