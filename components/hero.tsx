@@ -1,56 +1,79 @@
-import { Download, Github, Linkedin } from "lucide-react"
-import { links } from "@/lib/sections"
+"use client"
+
+import { useRef } from "react"
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion"
+import { Download } from "lucide-react"
+import Fog from "@/components/fog"
+import { BakerStreetWindow, Rooftops, Sky, Skyline, Stage, Street } from "@/components/london-scene"
+import { links } from "@/lib/site"
 
 export default function Hero() {
-  const iconLink = "p-2 text-muted-foreground transition-colors hover:text-foreground"
+  const ref = useRef<HTMLElement>(null)
+  const still = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] })
+
+  // Distant layers fall behind as the street slides up and away
+  const depth = still ? 0 : 1
+  const sky = useTransform(scrollYProgress, [0, 1], ["0%", `${42 * depth}%`])
+  const skyline = useTransform(scrollYProgress, [0, 1], ["0%", `${30 * depth}%`])
+  const rooftops = useTransform(scrollYProgress, [0, 1], ["0%", `${16 * depth}%`])
+  const street = useTransform(scrollYProgress, [0, 1], [1, 1 + 0.18 * depth])
+  const title = useTransform(scrollYProgress, [0, 1], ["0%", `${55 * depth}%`])
 
   return (
-    <section
-      id="home"
-      aria-labelledby="home-title"
-      className="bg-gradient-to-b from-[#1b5e3b] to-background lg:rounded-t-lg"
-    >
-      <div className="mx-auto max-w-6xl px-4 pb-8 pt-20 sm:px-8 sm:pt-32 lg:pt-40">
-        <p className="font-medium">Data Science &amp; AI/ML</p>
-        <h1
-          id="home-title"
-          className="mt-3 text-[clamp(3rem,9vw,6.5rem)] font-black leading-[0.95] tracking-tighter"
-        >
-          Utkarsh Lakhani
-        </h1>
-        <p className="mt-6 text-white/80 sm:text-lg">Coding intelligent solutions through code and creativity.</p>
+    <section ref={ref} id="home" aria-labelledby="home-title" className="relative h-svh min-h-[600px] overflow-hidden">
+      <motion.div className="absolute inset-0" style={{ y: sky }}>
+        <Stage>
+          <Sky />
+        </Stage>
+      </motion.div>
+      <motion.div className="absolute inset-0" style={{ y: skyline }}>
+        <Stage>
+          <Skyline />
+        </Stage>
+      </motion.div>
+      <motion.div className="absolute inset-0" style={{ y: rooftops }}>
+        <Stage>
+          <Rooftops />
+          <BakerStreetWindow />
+        </Stage>
+      </motion.div>
+      <Fog />
+      <motion.div className="pointer-events-none absolute inset-0 origin-[80%_60%]" style={{ scale: street }}>
+        <Stage>
+          <Street />
+        </Stage>
+      </motion.div>
 
-        <div className="mt-10 flex flex-wrap items-center gap-3">
-          <a
-            href="#projects"
-            className="rounded-full bg-primary px-8 py-3 font-bold text-primary-foreground transition hover:scale-[1.03] hover:brightness-110"
-          >
-            View projects
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-night/80 via-night/40 to-transparent lg:via-night/25" />
+
+      <motion.div
+        style={{ y: title }}
+        className="pointer-events-none relative mx-auto flex h-full max-w-7xl flex-col justify-center px-4 pb-24 pt-14 sm:px-6"
+      >
+        <p className="font-type text-gas sm:text-lg">The curious case of</p>
+        <h1 id="home-title" className="mt-2 font-display text-[clamp(3.6rem,11.5vw,10rem)] leading-[0.86] tracking-[-0.02em]">
+          Utkarsh
+          <br />
+          Lakhani
+        </h1>
+        <p className="mt-6 max-w-[13.5rem] text-lg sm:max-w-md sm:text-xl">Data science &amp; AI/ML. Observing what the data only hints at.</p>
+        <div className="pointer-events-auto mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
+          <a href="#projects" className="bg-gas px-7 py-3.5 font-bold text-ink transition-colors hover:bg-foreground">
+            Open the case files
           </a>
           <a
             href={links.resume}
             download
-            className="flex items-center gap-2 rounded-full border border-white/40 px-6 py-3 font-bold transition hover:scale-[1.03] hover:border-white"
+            className="flex items-center gap-2 font-bold underline decoration-1 underline-offset-8 transition-colors hover:text-gas"
           >
             <Download className="h-4 w-4" />
             Resume
           </a>
-          <div className="flex">
-            <a href={links.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className={iconLink}>
-              <Github className="h-6 w-6" />
-            </a>
-            <a
-              href={links.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="LinkedIn"
-              className={iconLink}
-            >
-              <Linkedin className="h-6 w-6" />
-            </a>
-          </div>
         </div>
-      </div>
+      </motion.div>
+
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-night to-transparent" />
     </section>
   )
 }

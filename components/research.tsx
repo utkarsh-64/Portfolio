@@ -1,8 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { BookOpen } from "lucide-react"
-import { Chip, Collapse, Cover, Section } from "@/components/section"
+import { AnimatePresence, motion } from "framer-motion"
+import { Chapter } from "@/components/chapter"
 
 const research = [
   {
@@ -35,57 +35,65 @@ const research = [
   },
 ]
 
-export default function Research() {
-  const [expandedItems, setExpandedItems] = useState<number[]>([])
+const bindings = ["#6b1f1d", "#1f4a3c"]
 
-  const toggleExpanded = (index: number) => {
-    setExpandedItems((prev) => (prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index]))
-  }
+export default function Research() {
+  const [openItem, setOpenItem] = useState<number | null>(null)
 
   return (
-    <Section
-      id="research"
-      title="Writings"
-      description="Research in autonomous systems and interdisciplinary engineering applications."
-    >
-      <ul className="divide-y divide-border border-y border-border">
+    <Chapter id="research" title="Writings and monographs" intro="Holmes published on cigar ash. These are rather more useful.">
+      <ul className="grid items-start gap-8 lg:grid-cols-2">
         {research.map((item, index) => {
-          const open = expandedItems.includes(index)
-
+          const open = openItem === index
           return (
-            <li key={item.title} className="flex gap-4 py-6 sm:gap-6">
-              <Cover icon={BookOpen} color="#503750" className="sm:h-24 sm:w-24" />
-              <div className="min-w-0 flex-1">
-                <h3 className="font-bold sm:text-lg">{item.title}</h3>
-                <p className="text-sm text-muted-foreground">
-                  {/* An ongoing piece needs no separate status */}
-                  {[item.type, item.date, item.date !== "Ongoing" && item.status].filter(Boolean).join(" • ")}
+            <motion.li
+              key={item.title}
+              initial={{ y: 80, rotate: index % 2 ? 4 : -4 }}
+              whileInView={{ y: 0, rotate: 0 }}
+              viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+              transition={{ type: "spring", stiffness: 80, damping: 16, delay: index * 0.1 }}
+              className="relative pl-6 shadow-2xl"
+              style={{
+                background: `linear-gradient(90deg, rgb(0 0 0 / 0.45), transparent 22px, rgb(0 0 0 / 0.3) 25px, transparent 34px), ${bindings[index % bindings.length]}`,
+              }}
+            >
+              <div className="m-3 border border-gas/50 p-6 text-paper outline outline-1 outline-offset-4 outline-gas/30 sm:m-5 sm:p-9">
+                <p className="font-type text-sm text-gas">
+                  {[item.type, item.date, item.date !== "Ongoing" && item.status].filter(Boolean).join(", ")}
                 </p>
-                <p className="mt-3 max-w-2xl text-sm text-muted-foreground">{item.description}</p>
+                <h3 className="mt-4 text-balance font-display text-3xl leading-tight sm:text-4xl">{item.title}</h3>
+                <p className="mt-4 leading-relaxed text-paper/90">{item.description}</p>
 
-                <Collapse id={`research-${index}`} open={open}>
-                  <p className="max-w-2xl pt-3 text-sm leading-relaxed text-muted-foreground">{item.abstract}</p>
-                  <div className="flex flex-wrap gap-2 pt-4">
-                    {item.keywords.map((keyword) => (
-                      <Chip key={keyword}>{keyword}</Chip>
-                    ))}
-                  </div>
-                </Collapse>
+                <AnimatePresence initial={false}>
+                  {open && (
+                    <motion.div
+                      id={`research-${index}`}
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.35 }}
+                      className="overflow-hidden"
+                    >
+                      <p className="border-t border-gas/40 pt-5 mt-5 leading-relaxed text-paper/90">{item.abstract}</p>
+                      <p className="mt-4 font-type text-sm text-paper/80">Keywords: {item.keywords.join(", ")}</p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
 
                 <button
                   type="button"
                   aria-expanded={open}
-                  aria-controls={`research-${index}`}
-                  onClick={() => toggleExpanded(index)}
-                  className="mt-3 py-1 text-sm font-bold hover:underline"
+                  aria-controls={open ? `research-${index}` : undefined}
+                  onClick={() => setOpenItem(open ? null : index)}
+                  className="mt-6 py-1 font-bold text-gas underline decoration-1 underline-offset-8 hover:text-paper"
                 >
-                  {open ? "Show less" : "Read abstract"}
+                  {open ? "Close the book" : "Read the abstract"}
                 </button>
               </div>
-            </li>
+            </motion.li>
           )
         })}
       </ul>
-    </Section>
+    </Chapter>
   )
 }

@@ -1,6 +1,9 @@
-import SiteNav from "@/components/site-nav"
-import PlayerBar from "@/components/player-bar"
+import SuspectGate from "@/components/suspect-gate"
+import SiteHeader from "@/components/site-header"
+import Lantern from "@/components/lantern"
+import { CluesProvider } from "@/components/clues"
 import Hero from "@/components/hero"
+import DataQuote from "@/components/data-quote"
 import About from "@/components/about"
 import Skills from "@/components/skills"
 import Projects from "@/components/projects"
@@ -11,21 +14,22 @@ import Contact from "@/components/contact"
 
 export default function Portfolio() {
   return (
-    <div className="lg:p-2 lg:pb-[88px] lg:pl-[288px]">
-      <SiteNav />
-
-      <main className="bg-background lg:rounded-lg">
-        <Hero />
-        <About />
-        <Skills />
-        <Projects />
-        <Research />
-        <Achievements />
-        <Leadership />
-        <Contact />
-      </main>
-
-      <PlayerBar />
-    </div>
+    <CluesProvider>
+      <SuspectGate>
+        <Lantern />
+        <SiteHeader />
+        <main className="relative overflow-x-clip">
+          <Hero />
+          <DataQuote />
+          <About />
+          <Skills />
+          <Projects />
+          <Research />
+          <Achievements />
+          <Leadership />
+          <Contact />
+        </main>
+      </SuspectGate>
+    </CluesProvider>
   )
 }

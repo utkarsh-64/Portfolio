@@ -1,8 +1,9 @@
 "use client"
 
-import { useState } from "react"
-import { Briefcase, ChevronDown, Users, type LucideIcon } from "lucide-react"
-import { Chip, Collapse, Cover, Section } from "@/components/section"
+import { useEffect, useRef, useState } from "react"
+import { useMotionValueEvent, useReducedMotion, useScroll } from "framer-motion"
+import { ChevronDown } from "lucide-react"
+import { Chapter } from "@/components/chapter"
 import { cn } from "@/lib/utils"
 
 type Experience = {
@@ -113,85 +114,99 @@ const volunteering: Experience[] = [
   // },
 ]
 
-function ExperienceList({ items, icon, color }: { items: Experience[]; icon: LucideIcon; color: string }) {
-  const [expandedItems, setExpandedItems] = useState<string[]>([])
+const STRIDE = 58
 
-  const toggleExpanded = (id: string) => {
-    setExpandedItems((prev) => (prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]))
-  }
+/** Footprints that appear one by one as the reader follows the trail. */
+function Trail({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const still = useReducedMotion()
+  const [count, setCount] = useState(0)
+  const [steps, setSteps] = useState(0)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.75", "end 0.65"] })
+
+  useEffect(() => {
+    if (!ref.current) return
+    const observer = new ResizeObserver(([entry]) => setCount(Math.floor(entry.contentRect.height / STRIDE)))
+    observer.observe(ref.current)
+    return () => observer.disconnect()
+  }, [])
+
+  useMotionValueEvent(scrollYProgress, "change", (progress) => setSteps(Math.round(progress * count)))
 
   return (
-    <ul className="-mx-2 mt-2 sm:-mx-4">
-      {items.map((item) => {
-        const id = `experience-${item.organization.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`
-        const open = expandedItems.includes(id)
-        const description = [item.description ?? []].flat()
+    <div ref={ref} className="relative pl-16 sm:pl-28">
+      <div aria-hidden="true" className="absolute inset-y-0 left-0 w-12 sm:left-4 sm:w-16">
+        {Array.from({ length: count }, (_, i) => (
+          <svg
+            key={i}
+            viewBox="0 0 30 70"
+            className={cn("absolute h-11 fill-gas transition-opacity duration-500", still || i < steps ? "opacity-80" : "opacity-10")}
+            style={{ top: i * STRIDE, left: i % 2 ? "55%" : "5%", transform: `rotate(${i % 2 ? 172 : 188}deg)` }}
+          >
+            <path d="M15 2c9 0 13 9 12 20-1 9-3 14-4 21H8C7 36 4 31 3 22 2 11 6 2 15 2ZM8 48h14c1 12-1 20-7 20S7 60 8 48Z" />
+          </svg>
+        ))}
+      </div>
+      {children}
+    </div>
+  )
+}
 
-        return (
-          <li key={id} className={cn("rounded-md transition-colors hover:bg-white/10", open && "bg-white/5")}>
-            <div className="relative flex items-center gap-3 p-2 sm:gap-4 sm:px-4">
-              <Cover icon={icon} color={color} />
-              <div className="min-w-0 flex-1">
-                <h4 className={cn("font-medium leading-snug", open && "text-primary")}>
-                  <button
-                    type="button"
-                    aria-expanded={open}
-                    aria-controls={id}
-                    onClick={() => toggleExpanded(id)}
-                    className="text-left after:absolute after:inset-0 after:rounded-md"
-                  >
-                    {item.role}
-                  </button>
-                </h4>
-                <p className="text-sm text-muted-foreground">{item.organization}</p>
-                <p className="text-sm text-muted-foreground md:hidden">{item.duration}</p>
-              </div>
-              <span className="hidden shrink-0 text-sm text-muted-foreground md:block">{item.duration}</span>
-              <ChevronDown
-                aria-hidden="true"
-                className={cn("h-5 w-5 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")}
-              />
-            </div>
+function Statement({ item, defaultOpen }: { item: Experience; defaultOpen: boolean }) {
+  const description = [item.description ?? []].flat()
 
-            <Collapse id={id} open={open}>
-              <div className="max-w-3xl space-y-4 px-2 pb-5 pt-2 text-sm text-muted-foreground sm:pl-20 sm:pr-8">
-                {description.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
-                {item.responsibilities && (
-                  <ul className="list-disc space-y-1 pl-4 marker:text-primary">
-                    {item.responsibilities.map((responsibility) => (
-                      <li key={responsibility}>{responsibility}</li>
-                    ))}
-                  </ul>
-                )}
-                {item.technologies && (
-                  <div className="flex flex-wrap gap-2 text-foreground">
-                    {item.technologies.map((tech) => (
-                      <Chip key={tech}>{tech}</Chip>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </Collapse>
-          </li>
-        )
-      })}
-    </ul>
+  return (
+    <li>
+      <details open={defaultOpen} className="group border-b border-foreground/25">
+        <summary className="flex cursor-pointer list-none items-start gap-4 py-6 [&::-webkit-details-marker]:hidden">
+          <span className="min-w-0 flex-1">
+            <span className="block font-type text-sm text-gas">{item.duration}</span>
+            <span className="mt-1 block font-display text-2xl leading-tight transition-colors group-hover:text-gas sm:text-[2rem]">
+              {item.role}
+            </span>
+            <span className="mt-1 block text-foreground/80">{item.organization}</span>
+          </span>
+          <ChevronDown aria-hidden="true" className="mt-7 h-5 w-5 shrink-0 transition-transform group-open:rotate-180" />
+        </summary>
+        <div className="max-w-3xl space-y-4 pb-8 leading-relaxed text-foreground/85">
+          {description.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+          {item.responsibilities && (
+            <ul className="list-disc space-y-2 pl-5 marker:text-gas">
+              {item.responsibilities.map((responsibility) => (
+                <li key={responsibility}>{responsibility}</li>
+              ))}
+            </ul>
+          )}
+          {item.technologies && <p className="font-type text-sm">{item.technologies.join(", ")}</p>}
+        </div>
+      </details>
+    </li>
   )
 }
 
 export default function Leadership() {
   return (
-    <Section
+    <Chapter
       id="leadership"
-      title="Experience"
-      description="Internships, technical communities and leadership roles."
+      title="Experience, or the suspect’s known movements"
+      intro="Follow the footprints. The most recent sighting comes first."
     >
-      <h3 className="text-lg font-bold">Internships</h3>
-      <ExperienceList items={internships} icon={Briefcase} color="#27566b" />
-      <h3 className="mt-8 text-lg font-bold">Volunteering</h3>
-      <ExperienceList items={volunteering} icon={Users} color="#1e3264" />
-    </Section>
+      <Trail>
+        <h3 className="border-b-2 border-foreground/60 pb-3 font-display text-3xl">Internships</h3>
+        <ul>
+          {internships.map((item, index) => (
+            <Statement key={item.organization} item={item} defaultOpen={index < 2} />
+          ))}
+        </ul>
+        <h3 className="mt-16 border-b-2 border-foreground/60 pb-3 font-display text-3xl">Volunteering</h3>
+        <ul>
+          {volunteering.map((item) => (
+            <Statement key={item.organization} item={item} defaultOpen={false} />
+          ))}
+        </ul>
+      </Trail>
+    </Chapter>
   )
 }

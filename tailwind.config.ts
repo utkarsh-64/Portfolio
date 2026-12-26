@@ -52,6 +52,12 @@ const config: Config = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        night: "#0c1618",
+        gas: "#f5c65d",
+        blood: "#a3231f",
+        paper: { DEFAULT: "#e8dcc0", dark: "#d3c196" },
+        ink: "#1d1712",
+        cork: "#a47546",
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -73,7 +79,10 @@ const config: Config = {
         "accordion-up": "accordion-up 0.2s ease-out",
       },
       fontFamily: {
-        sans: ["var(--font-figtree)", "Helvetica Neue", "Helvetica", "Arial", "sans-serif"],
+        display: ["var(--font-display)", "Georgia", "serif"],
+        body: ["var(--font-body)", "Georgia", "serif"],
+        type: ["var(--font-type)", "Courier New", "monospace"],
+        masthead: ["var(--font-masthead)", "Georgia", "serif"],
       },
       screens: {
         xs: "475px",

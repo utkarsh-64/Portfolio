@@ -1,20 +1,29 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
+import * as Dialog from "@radix-ui/react-dialog"
+import { motion } from "framer-motion"
 import {
   BarChart3,
+  Bot,
+  Boxes,
   Brain,
-  ChevronDown,
-  Code,
   ExternalLink,
-  Eye,
+  FileText,
   Github,
-  LineChart,
-  MessageCircle,
-  Sparkles,
+  HeartPulse,
+  Landmark,
+  MessagesSquare,
+  Music,
+  PiggyBank,
+  SearchCheck,
+  Shapes,
+  Trophy,
+  X,
   type LucideIcon,
 } from "lucide-react"
-import { Chip, Collapse, Cover, Section } from "@/components/section"
+import { Clue } from "@/components/clues"
+import EvidenceStrings from "@/components/evidence-strings"
 import { cn } from "@/lib/utils"
 
 type Project = {
@@ -30,6 +39,21 @@ type Project = {
 }
 
 const projects: Project[] = [
+  {
+    title: "Non-Voice AI Quality Audit Platform",
+    description:
+      "An AI pipeline that audits email replies on customer support cases, whether written by a bot or a human agent, against a weighted quality checklist.",
+    date: "December 2026",
+    category: "Generative AI",
+    technologies: ["Python", "Gemini", "Pandas", "Trino", "MySQL", "Excel"],
+    features: [
+      "Separate audit criteria for bot and human replies, with weighted scoring and critical-failure rules",
+      "Quotes cited by the model are checked against the original email before a critical failure counts",
+      "Invalid responses are retried, and uncertain cases are flagged for human review",
+      "Scheduled runs that can resume after an interruption, with results saved to MySQL and Excel reports",
+    ],
+    status: "Completed",
+  },
   {
     title: "Retirement Planning & Portfolio Optimizer",
     description:
@@ -293,131 +317,221 @@ const projects: Project[] = [
   }
 ]
 
-// Cover icon and colour for each project category
-const covers: Record<string, { icon: LucideIcon; color: string }> = {
-  "Machine Learning": { icon: Brain, color: "#1e3264" },
-  "Natural Language Processing": { icon: MessageCircle, color: "#8c1932" },
-  "Generative AI": { icon: Sparkles, color: "#5a3a8a" },
-  Vision: { icon: Eye, color: "#7a4a00" },
-  "Web Development": { icon: Code, color: "#006450" },
-  "Data Analysis": { icon: BarChart3, color: "#503750" },
-  "Data Science": { icon: LineChart, color: "#27566b" },
+// Photograph for each exhibit, matched on the start of the project title
+const photos: [string, LucideIcon][] = [
+  ["Non-Voice", SearchCheck],
+  ["Retirement", PiggyBank],
+  ["Agentic", Bot],
+  ["Mental Health", MessagesSquare],
+  ["Interactive 3D", Boxes],
+  ["Data2Model", Brain],
+  ["Vizquery", BarChart3],
+  ["Axion", FileText],
+  ["Hindustani", Music],
+  ["Loan", Landmark],
+  ["BDM", BarChart3],
+  ["Sportans", Trophy],
+  ["Health Insurance", HeartPulse],
+]
+
+// Tint of the photograph, by category
+const tints: Record<string, string> = {
+  "Generative AI": "#5f2230",
+  "Machine Learning": "#1f4a4a",
+  "Natural Language Processing": "#66461a",
+  Vision: "#3c3f63",
+  "Web Development": "#38502b",
+  "Data Analysis": "#573a56",
+  "Data Science": "#274766",
 }
-const defaultCover = { icon: Code, color: "#333333" }
+
+// How far each card hangs from straight, so the board looks pinned by hand
+const tilts = [-3, 2.2, -1.2, 3.4, -2.4, 1.6, -3.6, 2.8, -0.8, 3, -2, 1.2, -3.2]
+const drops = [0, 22, 6, 30, 10, 26, 2, 18, 32, 4, 24, 12, 28]
 
 // Built from the projects themselves, so a filter never comes up empty
 const categories = ["All", ...new Set(projects.map((project) => project.category))]
 
 export default function Projects() {
   const [activeCategory, setActiveCategory] = useState("All")
-  const [openProject, setOpenProject] = useState<string | null>(null)
+  const [openIndex, setOpenIndex] = useState<number | null>(null)
+  const boardRef = useRef<HTMLDivElement>(null)
+  const dragged = useRef(false)
 
-  const filteredProjects =
-    activeCategory === "All" ? projects : projects.filter((project) => project.category === activeCategory)
+  // Mouse only: on touch screens dragging a card would stop the page from scrolling
+  const [canDrag, setCanDrag] = useState(false)
+  useEffect(() => setCanDrag(window.matchMedia("(pointer: fine)").matches), [])
+
+  // Kept while the dialog animates out
+  const lastOpen = useRef(0)
+  if (openIndex !== null) lastOpen.current = openIndex
+  const project = projects[lastOpen.current]
 
   return (
-    <Section id="projects" title="Projects" description="Work spanning AI/ML, data science and web development.">
-      <div role="group" aria-label="Filter projects" className="mb-4 flex flex-wrap gap-2">
-        {categories.map((category) => (
-          <button
-            key={category}
-            type="button"
-            aria-pressed={activeCategory === category}
-            onClick={() => setActiveCategory(category)}
-            className={cn(
-              "rounded-full px-4 py-2 text-sm font-medium transition-colors",
-              activeCategory === category ? "bg-white text-black" : "bg-secondary hover:bg-[#333]",
-            )}
-          >
-            {category}
-          </button>
-        ))}
+    <section
+      id="projects"
+      aria-labelledby="projects-title"
+      className="cork relative border-y-[14px] border-[#3a2413] py-16 text-ink shadow-[inset_0_10px_40px_rgb(0_0_0/0.55)] sm:py-20"
+    >
+      <div ref={boardRef} className="on-paper relative mx-auto max-w-[96rem] px-4 sm:px-8">
+        <div className="paper relative max-w-3xl -rotate-1 px-6 py-7 sm:px-10">
+          <h2 id="projects-title" className="font-display text-[clamp(2.2rem,5.5vw,4.25rem)] leading-none">
+            Projects on the evidence board
+          </h2>
+          <p className="mt-4 text-lg">
+            Open a card to read its file<span className="hidden [@media(pointer:fine)]:inline">, or drag it to test a theory</span>.
+          </p>
+          <div role="group" aria-label="Filter projects" className="mt-5 flex flex-wrap gap-x-5 gap-y-1 font-type">
+            {categories.map((category) => (
+              <button
+                key={category}
+                type="button"
+                aria-pressed={activeCategory === category}
+                onClick={() => setActiveCategory(category)}
+                className={cn(
+                  "py-1.5 transition-colors hover:text-blood",
+                  activeCategory === category && "text-blood underline decoration-2 underline-offset-4",
+                )}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <blockquote className="paper absolute right-10 top-4 hidden w-[21rem] rotate-2 px-8 py-7 2xl:right-24 xl:block">
+          <p className="font-display text-2xl italic leading-snug">
+            “It is a capital mistake to theorise before one has data.”
+          </p>
+          <footer className="mt-3 font-type text-sm">A Scandal in Bohemia</footer>
+        </blockquote>
+
+        <ul className="relative mt-12 grid grid-cols-2 gap-x-4 gap-y-9 sm:gap-x-8 md:grid-cols-3 lg:mt-16 lg:grid-cols-4 lg:gap-x-12 xl:grid-cols-5">
+          {projects.map((item, index) => {
+            const match = activeCategory === "All" || item.category === activeCategory
+            const Icon = photos.find(([start]) => item.title.startsWith(start))?.[1] ?? Shapes
+            return (
+              <li
+                key={item.title}
+                className={cn("transition-opacity duration-300", !match && "opacity-25 max-md:hidden")}
+                style={{ paddingTop: drops[index % drops.length] }}
+              >
+                <motion.button
+                  type="button"
+                  drag={canDrag}
+                  dragConstraints={boardRef}
+                  dragElastic={0.08}
+                  dragTransition={{ bounceStiffness: 300, bounceDamping: 30, power: 0.12 }}
+                  onDragStart={() => {
+                    dragged.current = true
+                  }}
+                  onClick={() => {
+                    // The click that ends a drag should not open the file
+                    if (!dragged.current) setOpenIndex(index)
+                    dragged.current = false
+                  }}
+                  onPointerDown={() => {
+                    dragged.current = false
+                  }}
+                  initial={{ rotate: tilts[index % tilts.length] * 5, y: -70 }}
+                  whileInView={{ rotate: tilts[index % tilts.length], y: 0 }}
+                  viewport={{ once: true, margin: "0px 0px -8% 0px" }}
+                  transition={{ type: "spring", stiffness: 130, damping: 12, delay: (index % 5) * 0.06 }}
+                  whileHover={{ scale: 1.05, zIndex: 25 }}
+                  whileDrag={{ scale: 1.08, zIndex: 25, cursor: "grabbing" }}
+                  className="paper relative block w-full p-2.5 pb-4 text-left [transform-origin:50%_0] sm:p-3"
+                >
+                  <span
+                    data-pin={index}
+                    className="absolute left-1/2 top-1 z-10 h-4 w-4 -translate-x-1/2 rounded-full bg-[radial-gradient(circle_at_35%_30%,#ff9c86,#b3201c_45%,#5e0f0d)] shadow-[2px_4px_4px_rgb(0_0_0/0.45)]"
+                  />
+                  <span
+                    className="grid aspect-[4/3] place-items-center"
+                    style={{
+                      background: `radial-gradient(circle at 30% 20%, rgb(255 235 190 / 0.4), transparent 60%), ${tints[item.category] ?? "#3a3a3a"}`,
+                    }}
+                  >
+                    <Icon aria-hidden="true" strokeWidth={1.1} className="h-1/2 w-1/2 text-paper" />
+                  </span>
+                  <span className="mt-3 block font-display text-lg leading-[1.12] sm:text-xl">{item.title}</span>
+                  <span className="mt-2 block font-type text-xs leading-4 text-ink/80">
+                    {item.category}
+                    <br />
+                    {item.date}
+                  </span>
+                </motion.button>
+              </li>
+            )
+          })}
+        </ul>
+
+        <Clue id="paw" className="absolute bottom-0 right-[6%] w-16 rotate-[24deg] opacity-45 hover:opacity-80 sm:w-24">
+          <svg viewBox="0 0 100 100" aria-hidden="true" fill="#2a1407">
+            <path d="M50 48c16 0 30 16 30 30 0 12-10 16-18 13-8-3-16-3-24 0-8 3-18-1-18-13 0-14 14-30 30-30Z" />
+            <ellipse cx="18" cy="46" rx="9" ry="13" transform="rotate(-24 18 46)" />
+            <ellipse cx="38" cy="24" rx="9.5" ry="15" transform="rotate(-8 38 24)" />
+            <ellipse cx="63" cy="24" rx="9.5" ry="15" transform="rotate(8 63 24)" />
+            <ellipse cx="83" cy="46" rx="9" ry="13" transform="rotate(24 83 46)" />
+          </svg>
+        </Clue>
+
+        <EvidenceStrings boardRef={boardRef} />
       </div>
 
-      <ol className="-mx-2 sm:-mx-4">
-        {filteredProjects.map((project, index) => {
-          const open = openProject === project.title
-          const cover = covers[project.category] ?? defaultCover
-          const detailsId = `project-${project.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`
+      <Dialog.Root open={openIndex !== null} onOpenChange={(open) => !open && setOpenIndex(null)}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-[70] bg-black/75 data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:fade-out data-[state=open]:fade-in" />
+          <Dialog.Content className="paper on-paper fixed left-1/2 top-1/2 z-[71] max-h-[88svh] w-[min(94vw,44rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto p-6 data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:fade-out data-[state=open]:fade-in data-[state=open]:zoom-in-90 sm:p-11">
+            <p className="pr-10 font-type text-sm">
+              Exhibit {lastOpen.current + 1}. {project.category}, {project.date}
+            </p>
+            <Dialog.Title className="mt-3 text-balance font-display text-3xl leading-tight sm:text-[2.6rem]">
+              {project.title}
+            </Dialog.Title>
+            <Dialog.Description className="mt-4 text-lg leading-relaxed">{project.description}</Dialog.Description>
 
-          return (
-            <li key={project.title} className={cn("rounded-md transition-colors hover:bg-white/10", open && "bg-white/5")}>
-              <div className="relative flex items-center gap-3 p-2 sm:gap-4 sm:px-4">
-                <span className="hidden w-5 text-right tabular-nums text-muted-foreground sm:block">{index + 1}</span>
-                <Cover {...cover} />
-                <div className="min-w-0 flex-1">
-                  <h3 className={cn("font-medium leading-snug", open && "text-primary")}>
-                    {/* The ::after makes the whole row clickable */}
-                    <button
-                      type="button"
-                      aria-expanded={open}
-                      aria-controls={detailsId}
-                      onClick={() => setOpenProject(open ? null : project.title)}
-                      className="text-left after:absolute after:inset-0 after:rounded-md"
-                    >
-                      {project.title}
-                    </button>
-                  </h3>
-                  <p className="text-sm text-muted-foreground">{project.category}</p>
-                </div>
-                <span className="hidden w-32 shrink-0 text-sm text-muted-foreground md:block">{project.date}</span>
-                <div className="relative z-10 flex shrink-0 justify-end sm:w-20">
-                  {project.link && (
-                    <a
-                      href={project.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`${project.title} live demo`}
-                      title="Live demo"
-                      className="p-2.5 text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      <ExternalLink className="h-5 w-5" />
-                    </a>
-                  )}
-                  {project.github && (
-                    <a
-                      href={project.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`${project.title} source code`}
-                      title="Source code"
-                      className="p-2.5 text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      <Github className="h-5 w-5" />
-                    </a>
-                  )}
-                </div>
-                <ChevronDown
-                  aria-hidden="true"
-                  className={cn(
-                    "hidden h-5 w-5 shrink-0 text-muted-foreground transition-transform sm:block",
-                    open && "rotate-180",
-                  )}
-                />
+            <h3 className="mt-7 font-display text-2xl">Findings</h3>
+            <ul className="mt-2 list-disc space-y-1.5 pl-5 marker:text-blood">
+              {project.features.map((feature) => (
+                <li key={feature}>{feature}</li>
+              ))}
+            </ul>
+
+            <h3 className="mt-7 font-display text-2xl">Instruments used</h3>
+            <p className="mt-2 font-type">{project.technologies.join(", ")}</p>
+
+            {(project.link || project.github) && (
+              <div className="mt-8 flex flex-wrap gap-3">
+                {project.link && (
+                  <a
+                    href={project.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 bg-ink px-5 py-3 font-bold text-paper transition-colors hover:bg-blood"
+                  >
+                    <ExternalLink className="h-4 w-4" />
+                    Live demo
+                  </a>
+                )}
+                {project.github && (
+                  <a
+                    href={project.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 border-2 border-ink px-5 py-3 font-bold transition-colors hover:border-blood hover:text-blood"
+                  >
+                    <Github className="h-4 w-4" />
+                    Source code
+                  </a>
+                )}
               </div>
-
-              <Collapse id={detailsId} open={open}>
-                <div className="space-y-4 px-2 pb-5 pt-2 sm:pl-[7.25rem] sm:pr-8">
-                  <p className="max-w-2xl text-sm text-muted-foreground">
-                    <span className="md:hidden">{project.date} • </span>
-                    {project.description}
-                  </p>
-                  <ul className="max-w-2xl list-disc space-y-1 pl-4 text-sm text-muted-foreground marker:text-primary">
-                    {project.features.map((feature) => (
-                      <li key={feature}>{feature}</li>
-                    ))}
-                  </ul>
-                  <div className="flex flex-wrap gap-2">
-                    {project.technologies.map((tech) => (
-                      <Chip key={tech}>{tech}</Chip>
-                    ))}
-                  </div>
-                </div>
-              </Collapse>
-            </li>
-          )
-        })}
-      </ol>
-    </Section>
+            )}
+            <Dialog.Close aria-label="Close file" className="absolute right-4 top-4 p-2 transition-colors hover:text-blood">
+              <X className="h-6 w-6" />
+            </Dialog.Close>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </section>
   )
 }
