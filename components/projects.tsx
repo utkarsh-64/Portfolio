@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useEffect, useRef, useState } from "react"
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import * as Dialog from "@radix-ui/react-dialog"
 import { motion } from "framer-motion"
 import {
@@ -363,37 +363,152 @@ const photoOf = (project: Project) => photos.find(([start]) => project.title.sta
 const tintOf = (project: Project) =>
   `radial-gradient(circle at 30% 20%, rgb(255 235 190 / 0.4), transparent 60%), ${tints[project.category] ?? "#3a3a3a"}`
 
-const FILE_WIDTH = 704
-
-/** Where a card sits relative to the middle of the screen, for the file to grow out of and shrink back into. */
-function flightFrom(card: HTMLElement, tilt: number) {
-  const box = card.getBoundingClientRect()
-  const { clientWidth, clientHeight } = document.documentElement
-  return {
-    "--from-x": `${box.left + box.width / 2 - clientWidth / 2}px`,
-    "--from-y": `${box.top + box.height / 2 - clientHeight / 2}px`,
-    "--from-scale": card.offsetWidth / Math.min(clientWidth * 0.94, FILE_WIDTH),
-    "--from-tilt": `${tilt}deg`,
-  } as React.CSSProperties
+/** The face of a card: the same on the board and on the front of the file it turns into. */
+function CardFace({ project }: { project: Project }) {
+  const Photo = photoOf(project)
+  return (
+    <>
+      <span className="grid aspect-[4/3] place-items-center" style={{ background: tintOf(project) }}>
+        <Photo aria-hidden="true" strokeWidth={1.1} className="h-1/2 w-1/2 text-paper" />
+      </span>
+      <span className="mt-3 block font-display text-lg leading-[1.12] sm:text-xl">{project.title}</span>
+      <span className="mt-2 block font-type text-xs leading-4 text-ink/80">
+        <span className="box-decoration-clone px-1.5 py-0.5 leading-5 text-paper" style={{ backgroundColor: tints[project.category] }}>
+          {project.category}
+        </span>
+        <span className="mt-1.5 block">{project.date}</span>
+      </span>
+    </>
+  )
 }
 
-export default function Projects() {
-  const [activeCategory, setActiveCategory] = useState("All")
-  const [openIndex, setOpenIndex] = useState<number | null>(null)
-  const boardRef = useRef<HTMLDivElement>(null)
+/** Lines the file up with a card on the board, so the turning animation starts and ends exactly there. */
+function alignWithCard(file: HTMLElement, card: HTMLElement) {
+  const box = card.getBoundingClientRect()
+  const { a, b } = new DOMMatrix(getComputedStyle(card).transform)
+  const cardScale = Math.hypot(a, b)
+  const { clientWidth, clientHeight } = document.documentElement
+  // The card is drawn as tall as the file, so only the width differs, which the turn hides
+  const scale = (card.offsetHeight * cardScale) / file.offsetHeight
+  const vars = {
+    "--card-x": `${box.left + box.width / 2 - clientWidth / 2}px`,
+    "--card-y": `${box.top + box.height / 2 - clientHeight / 2}px`,
+    "--card-tilt": `${Math.atan2(b, a)}rad`,
+    "--card-scale": `${scale}`,
+    "--front-scale": `${file.offsetHeight / card.offsetHeight}`,
+    "--front-width": `${card.offsetWidth}px`,
+  }
+  for (const [name, value] of Object.entries(vars)) file.style.setProperty(name, value)
+}
+
+/** Sits in the file and runs before its first paint, once its height is known. */
+function LiftCard({ cardRef }: { cardRef: React.RefObject<HTMLButtonElement | null> }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  useLayoutEffect(() => {
+    const file = ref.current?.closest<HTMLElement>(".file")
+    if (!file || !cardRef.current) return
+    alignWithCard(file, cardRef.current)
+    cardRef.current.style.visibility = "hidden" // it has left the board; its pin stays
+  }, [cardRef])
+  return <span ref={ref} hidden />
+}
+
+/** Kept apart from the open file, so opening one does not re-render the whole board mid-animation. */
+const Cards = memo(function Cards({
+  activeCategory,
+  boardRef,
+  onOpen,
+}: {
+  activeCategory: string
+  boardRef: React.RefObject<HTMLDivElement | null>
+  onOpen: (index: number, card: HTMLButtonElement) => void
+}) {
   const dragged = useRef(false)
-  const opener = useRef<HTMLButtonElement>(null)
-  const [flight, setFlight] = useState<React.CSSProperties>()
 
   // Mouse only: on touch screens dragging a card would stop the page from scrolling
   const [canDrag, setCanDrag] = useState(false)
   useEffect(() => setCanDrag(window.matchMedia("(pointer: fine)").matches), [])
 
+  return (
+    <ul className="relative mt-8 grid grid-cols-2 gap-x-4 gap-y-9 sm:gap-x-8 md:grid-cols-3 lg:mt-10 lg:grid-cols-4 lg:gap-x-12 xl:grid-cols-5">
+      {projects.map((item, index) => {
+        const match = activeCategory === "All" || item.category === activeCategory
+        return (
+          <li
+            key={item.title}
+            className={cn("transition-opacity duration-300", !match && "opacity-25 max-md:hidden")}
+            style={{ paddingTop: drops[index % drops.length] }}
+          >
+            <motion.button
+              type="button"
+              drag={canDrag}
+              dragConstraints={boardRef}
+              dragElastic={0.08}
+              dragTransition={{ bounceStiffness: 300, bounceDamping: 30, power: 0.12 }}
+              onDragStart={() => {
+                dragged.current = true
+              }}
+              onClick={(event) => {
+                // The click that ends a drag should not open the file
+                if (!dragged.current) onOpen(index, event.currentTarget)
+                dragged.current = false
+              }}
+              onPointerDown={() => {
+                dragged.current = false
+              }}
+              initial={{ rotate: tilts[index % tilts.length] * 5, y: -70 }}
+              whileInView={{ rotate: tilts[index % tilts.length], y: 0 }}
+              viewport={{ once: true, margin: "0px 0px -8% 0px" }}
+              transition={{ type: "spring", stiffness: 130, damping: 12, delay: (index % 5) * 0.06 }}
+              whileHover={{ scale: 1.05, zIndex: 25 }}
+              whileDrag={{ scale: 1.08, zIndex: 25, cursor: "grabbing" }}
+              className="paper relative block w-full p-2.5 pb-4 text-left [transform-origin:50%_0] sm:p-3"
+            >
+              <span
+                data-pin={index}
+                className="visible absolute left-1/2 top-1 z-10 h-4 w-4 -translate-x-1/2 rounded-full bg-[radial-gradient(circle_at_35%_30%,#ff9c86,#b3201c_45%,#5e0f0d)] shadow-[2px_4px_4px_rgb(0_0_0/0.45)]"
+              />
+              <CardFace project={item} />
+            </motion.button>
+          </li>
+        )
+      })}
+    </ul>
+  )
+})
+
+export default function Projects() {
+  const [activeCategory, setActiveCategory] = useState("All")
+  const [openIndex, setOpenIndex] = useState<number | null>(null)
+  const boardRef = useRef<HTMLDivElement>(null)
+  const fileRef = useRef<HTMLDivElement>(null)
+  const cardRef = useRef<HTMLButtonElement>(null)
+
+  const open = useCallback((index: number, card: HTMLButtonElement) => {
+    cardRef.current = card
+    setAway(true)
+    setOpenIndex(index)
+  }, [])
+
+  const close = () => {
+    // The page may have been resized since the file was opened
+    if (fileRef.current && cardRef.current) alignWithCard(fileRef.current, cardRef.current)
+    setOpenIndex(null)
+  }
+
+  // The card is back on the board once the file has finished turning over
+  const [away, setAway] = useState(false)
+  const onLanded = (event: Event) => {
+    event.preventDefault()
+    if (cardRef.current) cardRef.current.style.visibility = ""
+    cardRef.current?.focus({ preventScroll: true })
+    setAway(false)
+  }
+
   // Kept while the dialog animates out
   const lastOpen = useRef(0)
   if (openIndex !== null) lastOpen.current = openIndex
   const project = projects[lastOpen.current]
-  const ProjectPhoto = photoOf(project)
 
   return (
     <section
@@ -447,67 +562,7 @@ export default function Projects() {
           </div>
         </div>
 
-        <ul className="relative mt-8 grid grid-cols-2 gap-x-4 gap-y-9 sm:gap-x-8 md:grid-cols-3 lg:mt-10 lg:grid-cols-4 lg:gap-x-12 xl:grid-cols-5">
-          {projects.map((item, index) => {
-            const match = activeCategory === "All" || item.category === activeCategory
-            const Icon = photoOf(item)
-            return (
-              <li
-                key={item.title}
-                className={cn("transition-opacity duration-300", !match && "opacity-25 max-md:hidden")}
-                style={{ paddingTop: drops[index % drops.length] }}
-              >
-                <motion.button
-                  type="button"
-                  drag={canDrag}
-                  dragConstraints={boardRef}
-                  dragElastic={0.08}
-                  dragTransition={{ bounceStiffness: 300, bounceDamping: 30, power: 0.12 }}
-                  onDragStart={() => {
-                    dragged.current = true
-                  }}
-                  onClick={(event) => {
-                    // The click that ends a drag should not open the file
-                    if (!dragged.current) {
-                      opener.current = event.currentTarget
-                      setFlight(flightFrom(event.currentTarget, tilts[index % tilts.length]))
-                      setOpenIndex(index)
-                    }
-                    dragged.current = false
-                  }}
-                  onPointerDown={() => {
-                    dragged.current = false
-                  }}
-                  initial={{ rotate: tilts[index % tilts.length] * 5, y: -70 }}
-                  whileInView={{ rotate: tilts[index % tilts.length], y: 0 }}
-                  viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-                  transition={{ type: "spring", stiffness: 130, damping: 12, delay: (index % 5) * 0.06 }}
-                  whileHover={{ scale: 1.05, zIndex: 25 }}
-                  whileDrag={{ scale: 1.08, zIndex: 25, cursor: "grabbing" }}
-                  className="paper relative block w-full p-2.5 pb-4 text-left [transform-origin:50%_0] sm:p-3"
-                >
-                  <span
-                    data-pin={index}
-                    className="absolute left-1/2 top-1 z-10 h-4 w-4 -translate-x-1/2 rounded-full bg-[radial-gradient(circle_at_35%_30%,#ff9c86,#b3201c_45%,#5e0f0d)] shadow-[2px_4px_4px_rgb(0_0_0/0.45)]"
-                  />
-                  <span
-                    className="grid aspect-[4/3] place-items-center"
-                    style={{ background: tintOf(item) }}
-                  >
-                    <Icon aria-hidden="true" strokeWidth={1.1} className="h-1/2 w-1/2 text-paper" />
-                  </span>
-                  <span className="mt-3 block font-display text-lg leading-[1.12] sm:text-xl">{item.title}</span>
-                  <span className="mt-2 block font-type text-xs leading-4 text-ink/80">
-                    <span className="box-decoration-clone px-1.5 py-0.5 leading-5 text-paper" style={{ backgroundColor: tints[item.category] }}>
-                      {item.category}
-                    </span>
-                    <span className="mt-1.5 block">{item.date}</span>
-                  </span>
-                </motion.button>
-              </li>
-            )
-          })}
-        </ul>
+        <Cards activeCategory={activeCategory} boardRef={boardRef} onOpen={open} />
 
         <Clue id="paw" className="absolute bottom-0 right-[6%] w-16 rotate-[24deg] opacity-45 hover:opacity-80 sm:w-24">
           <svg viewBox="0 0 100 100" aria-hidden="true" fill="#2a1407">
@@ -519,20 +574,22 @@ export default function Projects() {
           </svg>
         </Clue>
 
-        <EvidenceStrings boardRef={boardRef} />
+        <EvidenceStrings boardRef={boardRef} paused={away} />
       </div>
 
-      <Dialog.Root open={openIndex !== null} onOpenChange={(open) => !open && setOpenIndex(null)}>
+      <Dialog.Root open={openIndex !== null} onOpenChange={(isOpen) => !isOpen && close()}>
         <Dialog.Portal>
           <Dialog.Overlay className="file-backdrop fixed inset-0 z-[70] bg-black/75" />
           <Dialog.Content
-            style={flight}
-            onCloseAutoFocus={(event) => {
-              event.preventDefault()
-              opener.current?.focus({ preventScroll: true })
-            }}
-            className="file paper on-paper fixed inset-0 z-[71] m-auto flex h-fit max-h-[88svh] w-[min(94vw,44rem)]"
+            ref={fileRef}
+            onCloseAutoFocus={onLanded}
+            className="file on-paper fixed inset-0 z-[71] m-auto h-fit w-[min(94vw,44rem)]"
           >
+            <LiftCard cardRef={cardRef} />
+            <div aria-hidden="true" className="file-front paper p-2.5 pb-4 sm:p-3">
+              <CardFace project={project} />
+            </div>
+            <div className="file-back paper relative flex max-h-[88svh]">
             <Dialog.Close aria-label="Close file" className="absolute right-4 top-4 z-10 p-2 transition-colors hover:text-blood">
               <X className="h-6 w-6" />
             </Dialog.Close>
@@ -582,13 +639,6 @@ export default function Projects() {
                 </div>
               )}
             </div>
-            {/* The card's photograph, which fades to show the file as it lifts off the board */}
-            <div
-              aria-hidden="true"
-              className="file-cover pointer-events-none absolute inset-0 z-20 grid place-items-center border-[2.5rem] border-paper bg-origin-border"
-              style={{ background: tintOf(project) }}
-            >
-              <ProjectPhoto strokeWidth={1.1} className="h-2/5 w-2/5 text-paper" />
             </div>
           </Dialog.Content>
         </Dialog.Portal>
