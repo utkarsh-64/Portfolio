@@ -1,46 +1,53 @@
 "use client"
 
-import { useRef } from "react"
-import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion"
-import { cn } from "@/lib/utils"
+import { useRef, useState } from "react"
+import { motion, useMotionValueEvent, useReducedMotion, useScroll } from "framer-motion"
 
-const quote = "Data! Data! Data! I can’t make bricks without clay.".split(" ")
+// The first ending is Conan Doyle's, the rest are ours
+const endings = [
+  "bricks without clay.",
+  "models without data.",
+  "forecasts without history.",
+  "deductions without evidence.",
+]
 
-function Word({ word, index, progress, big }: { word: string; index: number; progress: MotionValue<number>; big: boolean }) {
-  const start = 0.08 + (index / quote.length) * 0.62
-  const opacity = useTransform(progress, [start, start + 0.08], [0.14, 1])
-  return (
-    <motion.span style={{ opacity }} className={cn("inline-block", big && "text-gas")}>
-      {word}
-    </motion.span>
-  )
-}
-
-/** Holmes on data science. The words come to light as the page is scrolled. */
+/** Holmes on data science. The ending of the line rolls over as the page scrolls past. */
 export default function DataQuote() {
   const ref = useRef<HTMLElement>(null)
   const still = useReducedMotion()
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] })
+  const [current, setCurrent] = useState(0)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] })
+
+  // Turn while the band crosses the middle of the screen, so every ending is seen
+  useMotionValueEvent(scrollYProgress, "change", (progress) => {
+    const turn = Math.floor(((progress - 0.3) / 0.4) * endings.length)
+    setCurrent(Math.max(0, Math.min(endings.length - 1, turn)))
+  })
 
   return (
-    <section ref={ref} aria-label="A word from Sherlock Holmes" className={cn("relative", still ? "py-32" : "h-[210svh]")}>
-      <figure
-        className={cn(
-          "mx-auto flex max-w-6xl flex-col justify-center px-4 sm:px-6",
-          !still && "sticky top-0 h-svh",
-        )}
-      >
-        <blockquote className="flex flex-wrap gap-x-[0.28em] font-display text-[clamp(2.8rem,9vw,8rem)] leading-[1.02]">
-          {quote.map((word, index) =>
-            still ? (
-              <span key={index}>{word}</span>
-            ) : (
-              <Word key={index} word={word} index={index} progress={scrollYProgress} big={index < 3} />
-            ),
-          )}
+    <section ref={ref} aria-label="A word from Sherlock Holmes" className="relative py-16 sm:py-20">
+      <figure className="mx-auto max-w-7xl px-4 sm:px-6">
+        <blockquote className="font-display text-[clamp(1.75rem,5.4vw,4.5rem)] leading-[1.15]">
+          <p className="sr-only">Data! Data! Data! I can’t make {endings[0]}</p>
+          <div aria-hidden="true">
+            <span className="text-gas">Data! Data! Data!</span> I can’t make
+            <div className="h-[1.3em] overflow-hidden [mask-image:linear-gradient(transparent,#000_18%,#000_86%,transparent)]">
+              <motion.div
+                initial={false}
+                animate={{ y: `${(-100 * current) / endings.length}%` }}
+                transition={still ? { duration: 0 } : { type: "spring", stiffness: 170, damping: 22 }}
+              >
+                {endings.map((ending) => (
+                  <div key={ending} className="h-[1.3em] whitespace-nowrap leading-[1.3]">
+                    {ending}
+                  </div>
+                ))}
+              </motion.div>
+            </div>
+          </div>
         </blockquote>
-        <figcaption className="mt-8 text-muted-foreground">
-          Sherlock Holmes, <cite>The Adventure of the Copper Beeches</cite>
+        <figcaption className="mt-4 text-muted-foreground">
+          After Sherlock Holmes in <cite>The Adventure of the Copper Beeches</cite>
         </figcaption>
       </figure>
     </section>

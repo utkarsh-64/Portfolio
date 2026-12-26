@@ -1,5 +1,6 @@
 "use client"
 
+import type React from "react"
 import { useEffect, useRef, useState } from "react"
 import * as Dialog from "@radix-ui/react-dialog"
 import { motion } from "framer-motion"
@@ -350,13 +351,39 @@ const tilts = [-3, 2.2, -1.2, 3.4, -2.4, 1.6, -3.6, 2.8, -0.8, 3, -2, 1.2, -3.2]
 const drops = [0, 22, 6, 30, 10, 26, 2, 18, 32, 4, 24, 12, 28]
 
 // Built from the projects themselves, so a filter never comes up empty
-const categories = ["All", ...new Set(projects.map((project) => project.category))]
+const categories = [
+  { name: "All", count: projects.length },
+  ...[...new Set(projects.map((project) => project.category))].map((name) => ({
+    name,
+    count: projects.filter((project) => project.category === name).length,
+  })),
+]
+
+const photoOf = (project: Project) => photos.find(([start]) => project.title.startsWith(start))?.[1] ?? Shapes
+const tintOf = (project: Project) =>
+  `radial-gradient(circle at 30% 20%, rgb(255 235 190 / 0.4), transparent 60%), ${tints[project.category] ?? "#3a3a3a"}`
+
+const FILE_WIDTH = 704
+
+/** Where a card sits relative to the middle of the screen, for the file to grow out of and shrink back into. */
+function flightFrom(card: HTMLElement, tilt: number) {
+  const box = card.getBoundingClientRect()
+  const { clientWidth, clientHeight } = document.documentElement
+  return {
+    "--from-x": `${box.left + box.width / 2 - clientWidth / 2}px`,
+    "--from-y": `${box.top + box.height / 2 - clientHeight / 2}px`,
+    "--from-scale": card.offsetWidth / Math.min(clientWidth * 0.94, FILE_WIDTH),
+    "--from-tilt": `${tilt}deg`,
+  } as React.CSSProperties
+}
 
 export default function Projects() {
   const [activeCategory, setActiveCategory] = useState("All")
   const [openIndex, setOpenIndex] = useState<number | null>(null)
   const boardRef = useRef<HTMLDivElement>(null)
   const dragged = useRef(false)
+  const opener = useRef<HTMLButtonElement>(null)
+  const [flight, setFlight] = useState<React.CSSProperties>()
 
   // Mouse only: on touch screens dragging a card would stop the page from scrolling
   const [canDrag, setCanDrag] = useState(false)
@@ -366,6 +393,7 @@ export default function Projects() {
   const lastOpen = useRef(0)
   if (openIndex !== null) lastOpen.current = openIndex
   const project = projects[lastOpen.current]
+  const ProjectPhoto = photoOf(project)
 
   return (
     <section
@@ -381,22 +409,6 @@ export default function Projects() {
           <p className="mt-4 text-lg">
             Open a card to read its file<span className="hidden [@media(pointer:fine)]:inline">, or drag it to test a theory</span>.
           </p>
-          <div role="group" aria-label="Filter projects" className="mt-5 flex flex-wrap gap-x-5 gap-y-1 font-type">
-            {categories.map((category) => (
-              <button
-                key={category}
-                type="button"
-                aria-pressed={activeCategory === category}
-                onClick={() => setActiveCategory(category)}
-                className={cn(
-                  "py-1.5 transition-colors hover:text-blood",
-                  activeCategory === category && "text-blood underline decoration-2 underline-offset-4",
-                )}
-              >
-                {category}
-              </button>
-            ))}
-          </div>
         </div>
 
         <blockquote className="paper absolute right-10 top-4 hidden w-[21rem] rotate-2 px-8 py-7 2xl:right-24 xl:block">
@@ -406,10 +418,39 @@ export default function Projects() {
           <footer className="mt-3 font-type text-sm">A Scandal in Bohemia</footer>
         </blockquote>
 
-        <ul className="relative mt-12 grid grid-cols-2 gap-x-4 gap-y-9 sm:gap-x-8 md:grid-cols-3 lg:mt-16 lg:grid-cols-4 lg:gap-x-12 xl:grid-cols-5">
+        <div role="group" aria-labelledby="filter-title" className="relative mt-10 lg:mt-12">
+          <h3 id="filter-title" className="font-display text-2xl sm:text-3xl">
+            Filter by category
+          </h3>
+          <div className="mt-3 flex flex-wrap gap-2 sm:gap-3">
+            {categories.map(({ name, count }) => {
+              const active = activeCategory === name
+              return (
+                <button
+                  key={name}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setActiveCategory(name)}
+                  style={active ? undefined : { backgroundColor: tints[name] ?? "#1d1712" }}
+                  className={cn(
+                    "flex min-h-11 items-center gap-2.5 rounded-l-full rounded-r-sm py-2 pl-3 pr-3.5 text-left font-type text-sm leading-tight shadow-[0_5px_10px_-2px_rgb(0_0_0/0.55)] transition-[transform,background-color,color] duration-200 sm:text-base",
+                    active ? "-translate-y-0.5 bg-paper text-ink outline outline-[3px] outline-blood" : "text-paper hover:-translate-y-0.5",
+                  )}
+                >
+                  {/* The punched hole of an evidence tag */}
+                  <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full bg-cork shadow-[inset_0_1px_2px_rgb(0_0_0/0.7)]" />
+                  {name}
+                  <span className="opacity-80">{count}</span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        <ul className="relative mt-8 grid grid-cols-2 gap-x-4 gap-y-9 sm:gap-x-8 md:grid-cols-3 lg:mt-10 lg:grid-cols-4 lg:gap-x-12 xl:grid-cols-5">
           {projects.map((item, index) => {
             const match = activeCategory === "All" || item.category === activeCategory
-            const Icon = photos.find(([start]) => item.title.startsWith(start))?.[1] ?? Shapes
+            const Icon = photoOf(item)
             return (
               <li
                 key={item.title}
@@ -425,9 +466,13 @@ export default function Projects() {
                   onDragStart={() => {
                     dragged.current = true
                   }}
-                  onClick={() => {
+                  onClick={(event) => {
                     // The click that ends a drag should not open the file
-                    if (!dragged.current) setOpenIndex(index)
+                    if (!dragged.current) {
+                      opener.current = event.currentTarget
+                      setFlight(flightFrom(event.currentTarget, tilts[index % tilts.length]))
+                      setOpenIndex(index)
+                    }
                     dragged.current = false
                   }}
                   onPointerDown={() => {
@@ -447,17 +492,16 @@ export default function Projects() {
                   />
                   <span
                     className="grid aspect-[4/3] place-items-center"
-                    style={{
-                      background: `radial-gradient(circle at 30% 20%, rgb(255 235 190 / 0.4), transparent 60%), ${tints[item.category] ?? "#3a3a3a"}`,
-                    }}
+                    style={{ background: tintOf(item) }}
                   >
                     <Icon aria-hidden="true" strokeWidth={1.1} className="h-1/2 w-1/2 text-paper" />
                   </span>
                   <span className="mt-3 block font-display text-lg leading-[1.12] sm:text-xl">{item.title}</span>
                   <span className="mt-2 block font-type text-xs leading-4 text-ink/80">
-                    {item.category}
-                    <br />
-                    {item.date}
+                    <span className="box-decoration-clone px-1.5 py-0.5 leading-5 text-paper" style={{ backgroundColor: tints[item.category] }}>
+                      {item.category}
+                    </span>
+                    <span className="mt-1.5 block">{item.date}</span>
                   </span>
                 </motion.button>
               </li>
@@ -480,55 +524,72 @@ export default function Projects() {
 
       <Dialog.Root open={openIndex !== null} onOpenChange={(open) => !open && setOpenIndex(null)}>
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-[70] bg-black/75 data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:fade-out data-[state=open]:fade-in" />
-          <Dialog.Content className="paper on-paper fixed left-1/2 top-1/2 z-[71] max-h-[88svh] w-[min(94vw,44rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto p-6 data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:fade-out data-[state=open]:fade-in data-[state=open]:zoom-in-90 sm:p-11">
-            <p className="pr-10 font-type text-sm">
-              Exhibit {lastOpen.current + 1}. {project.category}, {project.date}
-            </p>
-            <Dialog.Title className="mt-3 text-balance font-display text-3xl leading-tight sm:text-[2.6rem]">
-              {project.title}
-            </Dialog.Title>
-            <Dialog.Description className="mt-4 text-lg leading-relaxed">{project.description}</Dialog.Description>
-
-            <h3 className="mt-7 font-display text-2xl">Findings</h3>
-            <ul className="mt-2 list-disc space-y-1.5 pl-5 marker:text-blood">
-              {project.features.map((feature) => (
-                <li key={feature}>{feature}</li>
-              ))}
-            </ul>
-
-            <h3 className="mt-7 font-display text-2xl">Instruments used</h3>
-            <p className="mt-2 font-type">{project.technologies.join(", ")}</p>
-
-            {(project.link || project.github) && (
-              <div className="mt-8 flex flex-wrap gap-3">
-                {project.link && (
-                  <a
-                    href={project.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 bg-ink px-5 py-3 font-bold text-paper transition-colors hover:bg-blood"
-                  >
-                    <ExternalLink className="h-4 w-4" />
-                    Live demo
-                  </a>
-                )}
-                {project.github && (
-                  <a
-                    href={project.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 border-2 border-ink px-5 py-3 font-bold transition-colors hover:border-blood hover:text-blood"
-                  >
-                    <Github className="h-4 w-4" />
-                    Source code
-                  </a>
-                )}
-              </div>
-            )}
-            <Dialog.Close aria-label="Close file" className="absolute right-4 top-4 p-2 transition-colors hover:text-blood">
+          <Dialog.Overlay className="file-backdrop fixed inset-0 z-[70] bg-black/75" />
+          <Dialog.Content
+            style={flight}
+            onCloseAutoFocus={(event) => {
+              event.preventDefault()
+              opener.current?.focus({ preventScroll: true })
+            }}
+            className="file paper on-paper fixed inset-0 z-[71] m-auto flex h-fit max-h-[88svh] w-[min(94vw,44rem)]"
+          >
+            <Dialog.Close aria-label="Close file" className="absolute right-4 top-4 z-10 p-2 transition-colors hover:text-blood">
               <X className="h-6 w-6" />
             </Dialog.Close>
+            <div className="min-w-0 flex-1 overflow-y-auto p-6 sm:p-11">
+              <p className="pr-10 font-type text-sm">
+                Exhibit {lastOpen.current + 1}. {project.category}, {project.date}
+              </p>
+              <Dialog.Title className="mt-3 text-balance font-display text-3xl leading-tight sm:text-[2.6rem]">
+                {project.title}
+              </Dialog.Title>
+              <Dialog.Description className="mt-4 text-lg leading-relaxed">{project.description}</Dialog.Description>
+
+              <h3 className="mt-7 font-display text-2xl">Findings</h3>
+              <ul className="mt-2 list-disc space-y-1.5 pl-5 marker:text-blood">
+                {project.features.map((feature) => (
+                  <li key={feature}>{feature}</li>
+                ))}
+              </ul>
+
+              <h3 className="mt-7 font-display text-2xl">Instruments used</h3>
+              <p className="mt-2 font-type">{project.technologies.join(", ")}</p>
+
+              {(project.link || project.github) && (
+                <div className="mt-8 flex flex-wrap gap-3">
+                  {project.link && (
+                    <a
+                      href={project.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 bg-ink px-5 py-3 font-bold text-paper transition-colors hover:bg-blood"
+                    >
+                      <ExternalLink className="h-4 w-4" />
+                      Live demo
+                    </a>
+                  )}
+                  {project.github && (
+                    <a
+                      href={project.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 border-2 border-ink px-5 py-3 font-bold transition-colors hover:border-blood hover:text-blood"
+                    >
+                      <Github className="h-4 w-4" />
+                      Source code
+                    </a>
+                  )}
+                </div>
+              )}
+            </div>
+            {/* The card's photograph, which fades to show the file as it lifts off the board */}
+            <div
+              aria-hidden="true"
+              className="file-cover pointer-events-none absolute inset-0 z-20 grid place-items-center border-[2.5rem] border-paper bg-origin-border"
+              style={{ background: tintOf(project) }}
+            >
+              <ProjectPhoto strokeWidth={1.1} className="h-2/5 w-2/5 text-paper" />
+            </div>
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
