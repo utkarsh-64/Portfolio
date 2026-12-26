@@ -3,11 +3,13 @@
 import { useEffect, useRef } from "react"
 import { Fluid, animateWhileVisible, prefersReducedMotion } from "@/lib/fluid"
 
-const LINGER = 3500 // ms after the last scroll until the fog has gone and the simulation can sleep
+const LINGER = 7500 // ms after the last scroll until the fog has gone and the simulation can sleep
+const PUFF = 0.022 // size of one puff
 
 /**
- * Fog that lies over each section as it comes up from the bottom of the screen, and parts as the
- * reader scrolls on into it. The pointer lights it and wipes it away. Nothing runs between scrolls.
+ * Fog that hangs along the bottom of the screen while the reader scrolls down, so the page comes up out
+ * of it. Every new section brings a thick bank, which parts as the reader scrolls on into it. The
+ * pointer lights the fog and wipes it away. It clears when the scrolling stops, and then nothing runs.
  */
 export default function ScrollFog() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -44,6 +46,7 @@ export default function ScrollFog() {
       const sections = [...document.querySelectorAll("main > section")].slice(1)
       let scrolled = window.scrollY
       let lastScroll = 0
+      let owed = 0 // puffs of fog still to come
       let moves: [number, number][] = []
       let pointer: { x: number; y: number } | null = null
 
@@ -74,20 +77,29 @@ export default function ScrollFog() {
           if (top > 0 && top < height) edge = 1 - top / height
         }
 
-        if (travelled > 0 && edge < 0.55) {
-          // Coming into view: fog rolls in over the part that shows
-          const puffs = Math.min(5, Math.ceil(travelled / 18))
+        const arriving = edge < 0.6
+        if (travelled > 0) {
+          // The amount follows the distance, not the number of frames, so that it is as thick for a
+          // quick flick of the wheel as for a slow scroll
+          owed = Math.min(20, owed + (travelled / height) * (arriving ? 27 : 9))
+          const puffs = Math.min(6, Math.floor(owed))
+          const thickness = puffs ? 0.55 * Math.min(2, owed / puffs) : 0
+          const top = arriving ? Math.max(0.3, edge + 0.08) : 0.3
           for (let i = 0; i < puffs; i++) {
-            const x = Math.random()
-            fluid.splat(x, Math.random() * edge, (Math.random() - 0.5) * 70, 12 + Math.random() * 22, [0.27, 0, 0], 0.022)
+            const drift = (Math.random() - 0.5) * 60
+            fluid.splat(Math.random() * 1.1 - 0.05, Math.random() * top - 0.04, drift, 10 + Math.random() * 20, [thickness, 0, 0], PUFF)
           }
-        } else if (travelled > 0) {
-          // Scrolled into: it parts to both sides
-          const push = Math.min(90, 20 + travelled * 2)
-          fluid.splat(0.36, 0.25 + Math.random() * 0.4, -push, 8, [0, 0, 0], 0.05)
-          fluid.splat(0.64, 0.25 + Math.random() * 0.4, push, 8, [0, 0, 0], 0.05)
+          if (puffs) owed = Math.max(0, owed - puffs * 2)
+          if (!arriving && edge < 1.5) {
+            // Scrolled into: the bank parts to both sides
+            const push = Math.min(80, 20 + travelled)
+            const y = 0.45 + Math.random() * 0.4
+            fluid.splat(0.38, y, -push, 6, [0, 0, 0], 0.05)
+            fluid.splat(0.62, y, push, 6, [0, 0, 0], 0.05)
+          }
         }
-        fluid.fadeDye(edge < 0.55 && travelled > 0 ? 0.35 : 1.3)
+        const idle = performance.now() - lastScroll
+        fluid.fadeDye(idle < 250 ? 0.4 : idle < 4500 ? 0.8 : 1.5)
 
         for (const [clientX, clientY] of moves) {
           const x = clientX / window.innerWidth
@@ -100,7 +112,7 @@ export default function ScrollFog() {
 
         fluid.step(dt)
         fluid.render()
-        if (performance.now() - lastScroll > LINGER) canvas.style.display = "none"
+        if (idle > LINGER) canvas.style.display = "none"
       })
 
       cleanUp = () => {
@@ -112,7 +124,7 @@ export default function ScrollFog() {
     }
 
     // Setting up takes a moment, so wait until the page has nothing better to do
-    const wait = window.setTimeout(start, 1200)
+    const wait = window.setTimeout(start, 400)
     return () => {
       window.clearTimeout(wait)
       cleanUp()
