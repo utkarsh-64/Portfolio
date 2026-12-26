@@ -1,11 +1,9 @@
 "use client"
 
 import { useState } from "react"
-import { motion, AnimatePresence } from "framer-motion"
-import { Calendar, ChevronDown, ChevronUp, Briefcase } from "lucide-react"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Blocks, Briefcase, ChevronDown, Users } from "lucide-react"
+import { Chip, Collapse, Cover, Section } from "@/components/section"
+import { cn } from "@/lib/utils"
 
 const experiences = [
   {
@@ -19,7 +17,7 @@ const experiences = [
       "Acquiring industry-recognized credentials through structured learning program",
       "Collaborating with peers on innovative solutions for real-world challenges",
     ],
-    responsibilities:["Developig an ML based solution for the problem statement"],
+    responsibilities:["Developing an ML based solution for the problem statement"],
     technologies: ["AI/ML", "Python", "streamlit", "Data Science", "Huggingface"],
     current: true,
   },
@@ -84,6 +82,12 @@ const experiences = [
   // },
 ]
 
+const covers = [
+  { icon: Briefcase, color: "#27566b" },
+  { icon: Users, color: "#1e3264" },
+  { icon: Blocks, color: "#8c1932" },
+]
+
 export default function Leadership() {
   const [expandedItems, setExpandedItems] = useState<number[]>([])
 
@@ -92,125 +96,74 @@ export default function Leadership() {
   }
 
   return (
-    <section id="leadership" className="py-12 sm:py-16 lg:py-20 relative">
-      <div className="scanlines" />
-      <div className="container mx-auto responsive-padding">
-        <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-          className="text-center responsive-margin"
-        >
-          <div className="flex items-center justify-center gap-3 mb-4 sm:mb-6">
-            <Briefcase className="w-6 h-6 sm:w-8 sm:h-8 text-neon-green animate-pulse" />
-            <h2 className="responsive-heading font-cyber font-black neon-text">Experience.log</h2>
-          </div>
-          <p className="responsive-text text-gray-300 max-w-4xl mx-auto font-mono leading-relaxed">
-            {"// Active involvement in technical communities, cultural organizations,"}
-            <br className="hidden sm:block" />
-            {"// and leadership roles, fostering collaboration and driving impact."}
-          </p>
-        </motion.div>
+    <Section
+      id="leadership"
+      title="Experience"
+      description="Internships, technical communities and leadership roles."
+    >
+      <ul className="-mx-2 sm:-mx-4">
+        {experiences.map((item, index) => {
+          const open = expandedItems.includes(index)
+          const description = Array.isArray(item.description) ? item.description : [item.description]
 
-        <div className="max-w-4xl mx-auto">
-          {/* Timeline line */}
-          <div className="relative">
-            <div className="absolute left-4 sm:left-8 top-0 bottom-0 w-0.5 bg-neon-cyan/30" />
+          return (
+            <li
+              key={`${item.role}-${item.organization}`}
+              className={cn("rounded-md transition-colors hover:bg-white/10", open && "bg-white/5")}
+            >
+              <div className="relative flex items-center gap-3 p-2 sm:gap-4 sm:px-4">
+                <Cover {...covers[index % covers.length]} />
+                <div className="min-w-0 flex-1">
+                  <h3 className={cn("font-medium leading-snug", open && "text-primary")}>
+                    <button
+                      type="button"
+                      aria-expanded={open}
+                      aria-controls={`experience-${index}`}
+                      onClick={() => toggleExpanded(index)}
+                      className="text-left after:absolute after:inset-0 after:rounded-md"
+                    >
+                      {item.role}
+                    </button>
+                  </h3>
+                  <p className="text-sm text-muted-foreground">{item.organization}</p>
+                  <p className="text-sm text-muted-foreground md:hidden">{item.duration}</p>
+                </div>
+                <span className="hidden shrink-0 text-sm text-muted-foreground md:block">{item.duration}</span>
+                <ChevronDown
+                  aria-hidden="true"
+                  className={cn(
+                    "h-5 w-5 shrink-0 text-muted-foreground transition-transform",
+                    open && "rotate-180",
+                  )}
+                />
+              </div>
 
-            <div className="space-y-6 sm:space-y-8">
-              {experiences.map((item, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, x: -50 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.8, delay: index * 0.2 }}
-                  viewport={{ once: true }}
-                  className="relative"
-                >
-                  {/* Timeline dot */}
-                  <div className="absolute left-2 sm:left-6 top-6 w-4 h-4 bg-neon-green rounded-full border-4 border-cyber-dark neon-glow" />
-
-                  <Card className="cyber-card ml-12 sm:ml-20 hover:scale-[1.02] transition-all duration-300">
-                    <CardHeader>
-                      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                        <div className="flex-1">
-                          <div className="flex flex-wrap gap-2 mb-2">
-                            <Badge variant={item.current ? "default" : "secondary"} className="text-xs">
-                              {item.current ? "Current" : "Completed"}
-                            </Badge>
-                            <Badge variant="outline" className="text-xs">
-                              {item.type}
-                            </Badge>
-                          </div>
-
-                          <h3 className="text-lg sm:text-xl font-bold text-white mb-2 font-cyber">{item.role}</h3>
-                          <p className="text-base sm:text-lg font-semibold text-neon-cyan mb-3 font-mono">
-                            {item.organization}
-                          </p>
-
-                          <div className="flex items-center gap-1 text-xs sm:text-sm text-gray-300 font-mono">
-                            <Calendar className="w-3 h-3 sm:w-4 sm:h-4" />
-                            {item.duration}
-                          </div>
-                        </div>
-
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => toggleExpanded(index)}
-                          className="cyber-button self-start md:self-center"
-                        >
-                          {expandedItems.includes(index) ? (
-                            <ChevronUp className="w-4 h-4" />
-                          ) : (
-                            <ChevronDown className="w-4 h-4" />
-                          )}
-                        </Button>
-                      </div>
-                    </CardHeader>
-
-                    <CardContent>
-                      <p className="text-gray-300 mb-4 text-sm sm:text-base font-mono">{item.description}</p>
-
-                      <AnimatePresence>
-                        {expandedItems.includes(index) && (
-                          <motion.div
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: "auto" }}
-                            exit={{ opacity: 0, height: 0 }}
-                            transition={{ duration: 0.3 }}
-                          >
-                            <div className="bg-cyber-light/30 rounded-lg p-3 sm:p-4 border border-neon-green/20">
-                              <h4 className="font-semibold text-white mb-3 text-sm sm:text-base font-cyber">
-                                Key Responsibilities:
-                              </h4>
-                              <ul className="space-y-2">
-                                {item.responsibilities.map((responsibility, i) => (
-                                  <motion.li
-                                    key={i}
-                                    initial={{ opacity: 0, x: -20 }}
-                                    animate={{ opacity: 1, x: 0 }}
-                                    transition={{ duration: 0.3, delay: i * 0.1 }}
-                                    className="flex items-start gap-2 text-xs sm:text-sm text-gray-300 font-mono"
-                                  >
-                                    <span className="w-1.5 h-1.5 bg-neon-green rounded-full mt-2 flex-shrink-0" />
-                                    {responsibility}
-                                  </motion.li>
-                                ))}
-                              </ul>
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+              <Collapse id={`experience-${index}`} open={open}>
+                <div className="max-w-3xl space-y-4 px-2 pb-5 pt-2 text-sm text-muted-foreground sm:pl-20 sm:pr-8">
+                  {description.map((paragraph) => (
+                    <p key={paragraph}>{paragraph}</p>
+                  ))}
+                  <div>
+                    <h4 className="mb-2 font-semibold text-foreground">Key responsibilities</h4>
+                    <ul className="list-disc space-y-1 pl-4 marker:text-primary">
+                      {item.responsibilities.map((responsibility) => (
+                        <li key={responsibility}>{responsibility}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  {item.technologies && (
+                    <div className="flex flex-wrap gap-2 text-foreground">
+                      {item.technologies.map((tech) => (
+                        <Chip key={tech}>{tech}</Chip>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </Collapse>
+            </li>
+          )
+        })}
+      </ul>
+    </Section>
   )
 }

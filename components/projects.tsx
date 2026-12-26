@@ -1,11 +1,20 @@
 "use client"
 
 import { useState } from "react"
-import { motion, AnimatePresence } from "framer-motion"
-import { Github, ExternalLink, Filter, Calendar } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
+import {
+  BarChart3,
+  Brain,
+  ChevronDown,
+  Code,
+  ExternalLink,
+  Eye,
+  Github,
+  LineChart,
+  MessageCircle,
+  type LucideIcon,
+} from "lucide-react"
+import { Chip, Collapse, Cover, Section } from "@/components/section"
+import { cn } from "@/lib/utils"
 
 const projects = [
   {
@@ -50,7 +59,7 @@ const projects = [
       "An application for data understanding and visualization with zero coding.",
     date: "April 2024",
     category: "Machine Learning",
-    technologies: ["Python", "Flask", "React", "PostegreSQL", "MySQL", "Langchain", "TensorFlow"],
+    technologies: ["Python", "Flask", "React", "PostgreSQL", "MySQL", "Langchain", "TensorFlow"],
     features: [
       "Text preprocessing and tokenization",
       "Transformer-based deep learning architecture",
@@ -207,147 +216,130 @@ const projects = [
   }
 ]
 
-const categories = [
-  "All",
-  "Data Science",
-  "Machine Learning",
-  "Natural Language Processing",
-  "Data Analysis",
-  "Predictive Analytics",
-  "Deep Learning",
-]
+// Cover icon and colour for each project category
+const covers: Record<string, { icon: LucideIcon; color: string }> = {
+  "Machine Learning": { icon: Brain, color: "#1e3264" },
+  "Natural Language Processing": { icon: MessageCircle, color: "#8c1932" },
+  Vision: { icon: Eye, color: "#7a4a00" },
+  "Web Development": { icon: Code, color: "#006450" },
+  "Data Analysis": { icon: BarChart3, color: "#503750" },
+  "Data Science": { icon: LineChart, color: "#27566b" },
+}
+const defaultCover = { icon: Code, color: "#333333" }
+
+// Built from the projects themselves, so a filter never comes up empty
+const categories = ["All", ...new Set(projects.map((project) => project.category))]
 
 export default function Projects() {
   const [activeCategory, setActiveCategory] = useState("All")
-  const [selectedProject, setSelectedProject] = useState<number | null>(null)
+  const [openProject, setOpenProject] = useState<string | null>(null)
 
   const filteredProjects =
     activeCategory === "All" ? projects : projects.filter((project) => project.category === activeCategory)
 
   return (
-    <section id="projects" className="py-20">
-      <div className="container mx-auto px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-6">Featured Projects</h2>
-          <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
-            A showcase of innovative projects spanning AI/ML, data science, and web development, demonstrating practical
-            application of cutting-edge technologies.
-          </p>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true }}
-          className="flex flex-wrap justify-center gap-4 mb-12"
-        >
-          {categories.map((category) => (
-            <Button
-              key={category}
-              variant={activeCategory === category ? "default" : "outline"}
-              onClick={() => setActiveCategory(category)}
-              className="flex items-center gap-2"
-            >
-              <Filter className="w-4 h-4" />
-              {category}
-            </Button>
-          ))}
-        </motion.div>
-
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          <AnimatePresence>
-            {filteredProjects.map((project, index) => (
-              <motion.div
-                key={project.title}
-                layout
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                whileHover={{ y: -5 }}
-                className="cursor-pointer"
-                onClick={() => setSelectedProject(selectedProject === index ? null : index)}
-              >
-                <Card className="h-full hover:shadow-lg transition-all duration-300">
-                  <CardHeader className="pb-4">
-                    <div className="flex items-start justify-between mb-2">
-                      <Badge variant={project.status === "Completed" ? "default" : "secondary"}>{project.status}</Badge>
-                      <div className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
-                        <Calendar className="w-4 h-4" />
-                        {project.date}
-                      </div>
-                    </div>
-                    <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">{project.title}</h3>
-                    <Badge variant="outline" className="w-fit">
-                      {project.category}
-                    </Badge>
-                  </CardHeader>
-
-                  <CardContent>
-                    <p className="text-gray-600 dark:text-gray-300 mb-4 line-clamp-3">{project.description}</p>
-
-                    <AnimatePresence>
-                      {selectedProject === index && (
-                        <motion.div
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: "auto" }}
-                          exit={{ opacity: 0, height: 0 }}
-                          transition={{ duration: 0.3 }}
-                          className="mb-4"
-                        >
-                          <h4 className="font-semibold text-gray-900 dark:text-white mb-2">Key Features:</h4>
-                          <ul className="space-y-1">
-                            {project.features.map((feature, i) => (
-                              <li key={i} className="flex items-start gap-2 text-sm text-gray-600 dark:text-gray-300">
-                                <span className="w-1.5 h-1.5 bg-blue-600 dark:bg-blue-400 rounded-full mt-2 flex-shrink-0" />
-                                {feature}
-                              </li>
-                            ))}
-                          </ul>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-
-                    <div className="flex flex-wrap gap-2 mb-4">
-                      {project.technologies.map((tech, i) => (
-                        <Badge key={i} variant="secondary" className="text-xs">
-                          {tech}
-                        </Badge>
-                      ))}
-                    </div>
-
-                    <div className="flex gap-2">
-                      {project.github && (
-                        <a href={project.github} target="_blank" rel="noopener noreferrer">
-                          <Button variant="outline" size="sm" className="flex items-center gap-1">
-                            <Github className="w-4 h-4" />
-                            Code
-                          </Button>
-                        </a>
-                      )}
-                      {project.link && (
-                        <a href={project.link} target="_blank" rel="noopener noreferrer">
-                          <Button variant="outline" size="sm" className="flex items-center gap-1">
-                            <ExternalLink className="w-4 h-4" />
-                            Demo
-                          </Button>
-                        </a>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </div>
+    <Section id="projects" title="Projects" description="Work spanning AI/ML, data science and web development.">
+      <div role="group" aria-label="Filter projects" className="mb-4 flex flex-wrap gap-2">
+        {categories.map((category) => (
+          <button
+            key={category}
+            type="button"
+            aria-pressed={activeCategory === category}
+            onClick={() => setActiveCategory(category)}
+            className={cn(
+              "rounded-full px-4 py-2 text-sm font-medium transition-colors",
+              activeCategory === category ? "bg-white text-black" : "bg-secondary hover:bg-[#333]",
+            )}
+          >
+            {category}
+          </button>
+        ))}
       </div>
-    </section>
+
+      <ol className="-mx-2 sm:-mx-4">
+        {filteredProjects.map((project, index) => {
+          const open = openProject === project.title
+          const cover = covers[project.category] ?? defaultCover
+          const detailsId = `project-${project.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`
+
+          return (
+            <li key={project.title} className={cn("rounded-md transition-colors hover:bg-white/10", open && "bg-white/5")}>
+              <div className="relative flex items-center gap-3 p-2 sm:gap-4 sm:px-4">
+                <span className="hidden w-5 text-right tabular-nums text-muted-foreground sm:block">{index + 1}</span>
+                <Cover {...cover} />
+                <div className="min-w-0 flex-1">
+                  <h3 className={cn("font-medium leading-snug", open && "text-primary")}>
+                    {/* The ::after makes the whole row clickable */}
+                    <button
+                      type="button"
+                      aria-expanded={open}
+                      aria-controls={detailsId}
+                      onClick={() => setOpenProject(open ? null : project.title)}
+                      className="text-left after:absolute after:inset-0 after:rounded-md"
+                    >
+                      {project.title}
+                    </button>
+                  </h3>
+                  <p className="text-sm text-muted-foreground">{project.category}</p>
+                </div>
+                <span className="hidden w-32 shrink-0 text-sm text-muted-foreground md:block">{project.date}</span>
+                <div className="relative z-10 flex shrink-0 justify-end sm:w-20">
+                  {project.link && (
+                    <a
+                      href={project.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${project.title} live demo`}
+                      title="Live demo"
+                      className="p-2.5 text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      <ExternalLink className="h-5 w-5" />
+                    </a>
+                  )}
+                  {project.github && (
+                    <a
+                      href={project.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${project.title} source code`}
+                      title="Source code"
+                      className="p-2.5 text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      <Github className="h-5 w-5" />
+                    </a>
+                  )}
+                </div>
+                <ChevronDown
+                  aria-hidden="true"
+                  className={cn(
+                    "hidden h-5 w-5 shrink-0 text-muted-foreground transition-transform sm:block",
+                    open && "rotate-180",
+                  )}
+                />
+              </div>
+
+              <Collapse id={detailsId} open={open}>
+                <div className="space-y-4 px-2 pb-5 pt-2 sm:pl-[7.25rem] sm:pr-8">
+                  <p className="max-w-2xl text-sm text-muted-foreground">
+                    <span className="md:hidden">{project.date} • </span>
+                    {project.description}
+                  </p>
+                  <ul className="max-w-2xl list-disc space-y-1 pl-4 text-sm text-muted-foreground marker:text-primary">
+                    {project.features.map((feature) => (
+                      <li key={feature}>{feature}</li>
+                    ))}
+                  </ul>
+                  <div className="flex flex-wrap gap-2">
+                    {project.technologies.map((tech) => (
+                      <Chip key={tech}>{tech}</Chip>
+                    ))}
+                  </div>
+                </div>
+              </Collapse>
+            </li>
+          )
+        })}
+      </ol>
+    </Section>
   )
 }

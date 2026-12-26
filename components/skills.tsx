@@ -1,15 +1,10 @@
-"use client"
-
-import { useState } from "react"
-import { motion } from "framer-motion"
-import { Code, Database, Brain, Wrench, Users, Filter, Zap } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { Brain, Code, Users, Wrench } from "lucide-react"
+import { Section } from "@/components/section"
 
 const skillCategories = [
   {
     name: "Programming",
     icon: Code,
-    color: "neon-cyan",
     skills: [
       { name: "Python", level: 90 },
       { name: "SQL", level: 85 },
@@ -22,7 +17,6 @@ const skillCategories = [
   {
     name: "ML/AI Frameworks",
     icon: Brain,
-    color: "neon-magenta",
     skills: [
       { name: "Scikit-learn", level: 85 },
       { name: "TensorFlow", level: 60 },
@@ -33,7 +27,6 @@ const skillCategories = [
   {
     name: "Tools & Platforms",
     icon: Wrench,
-    color: "neon-green",
     skills: [
       { name: "GitHub", level: 80 },
       { name: "PowerBI", level: 85 },
@@ -45,7 +38,6 @@ const skillCategories = [
   // {
   //   name: "Databases",
   //   icon: Database,
-  //   color: "neon-blue",
   //   skills: [
   //     { name: "PostgreSQL", level: 85 },
   //     { name: "MySQL", level: 90 },
@@ -55,7 +47,6 @@ const skillCategories = [
   {
     name: "Soft Skills",
     icon: Users,
-    color: "neon-yellow",
     skills: [
       // { name: "Leadership", level: 90 },
       // { name: "Public Speaking", level: 85 },
@@ -67,110 +58,33 @@ const skillCategories = [
 ]
 
 export default function Skills() {
-  const [activeCategory, setActiveCategory] = useState("all")
-
-  const filteredCategories =
-    activeCategory === "all"
-      ? skillCategories
-      : skillCategories.filter((cat) => cat.name.toLowerCase().includes(activeCategory.toLowerCase()))
-
   return (
-    <section id="skills" className="py-12 sm:py-16 lg:py-20 relative">
-      <div className="scanlines" />
-      <div className="container mx-auto responsive-padding">
-        <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-          className="text-center responsive-margin"
-        >
-          <div className="flex items-center justify-center gap-3 mb-4 sm:mb-6">
-            <Zap className="w-6 h-6 sm:w-8 sm:h-8 text-neon-magenta animate-pulse" />
-            <h2 className="responsive-heading font-cyber font-black neon-text">Skills.json</h2>
+    <Section
+      id="skills"
+      title="Skills"
+      description="Programming languages, ML frameworks, tools and the soft skills that tie them together."
+    >
+      <div className="grid gap-4 md:grid-cols-2">
+        {skillCategories.map(({ name, icon: Icon, skills }) => (
+          <div key={name} className="rounded-md bg-card p-5">
+            <h3 className="flex items-center gap-3 font-bold">
+              <Icon className="h-5 w-5 text-muted-foreground" />
+              {name}
+            </h3>
+            <ul className="mt-4 space-y-3">
+              {skills.map((skill) => (
+                <li key={skill.name} className="grid grid-cols-[7.5rem_1fr_2.5rem] items-center gap-3 text-sm">
+                  <span>{skill.name}</span>
+                  <span aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-[#4d4d4d]">
+                    <span className="block h-full rounded-full bg-primary" style={{ width: `${skill.level}%` }} />
+                  </span>
+                  <span className="text-right tabular-nums text-muted-foreground">{skill.level}%</span>
+                </li>
+              ))}
+            </ul>
           </div>
-          <p className="responsive-text text-gray-300 max-w-4xl mx-auto font-mono leading-relaxed">
-            {"// A comprehensive toolkit spanning programming languages,"}
-            <br className="hidden sm:block" />
-            {"// ML frameworks, and essential soft skills for modern tech leadership."}
-          </p>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true }}
-          className="flex flex-wrap justify-center gap-2 sm:gap-3 lg:gap-4 mb-8 sm:mb-12"
-        >
-          <Button
-            variant={activeCategory === "all" ? "default" : "outline"}
-            onClick={() => setActiveCategory("all")}
-            className="cyber-button text-xs sm:text-sm px-3 sm:px-4 py-2"
-          >
-            <Filter className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
-            All Skills
-          </Button>
-          {skillCategories.map((category) => (
-            <Button
-              key={category.name}
-              variant={activeCategory === category.name.toLowerCase() ? "default" : "outline"}
-              onClick={() => setActiveCategory(category.name.toLowerCase())}
-              className="cyber-button text-xs sm:text-sm px-2 sm:px-3 py-2"
-            >
-              <category.icon className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
-              <span className="hidden sm:inline">{category.name}</span>
-              <span className="sm:hidden">{category.name.split(" ")[0]}</span>
-            </Button>
-          ))}
-        </motion.div>
-
-        <div className="responsive-grid">
-          {filteredCategories.map((category, categoryIndex) => (
-            <motion.div
-              key={category.name}
-              initial={{ opacity: 0, y: 50 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: categoryIndex * 0.1 }}
-              viewport={{ once: true }}
-              className="group"
-            >
-              <div className="cyber-card h-full p-4 sm:p-6 hover:scale-105 transition-all duration-300">
-                <div className="flex items-center gap-3 mb-4 sm:mb-6">
-                  <div
-                    className={`p-2 sm:p-3 bg-${category.color}/10 border border-${category.color}/30 rounded-lg neon-glow`}
-                  >
-                    <category.icon className={`w-5 h-5 sm:w-6 sm:h-6 text-${category.color}`} />
-                  </div>
-                  <h3 className="text-lg sm:text-xl font-bold text-white font-cyber">{category.name}</h3>
-                </div>
-
-                <div className="space-y-3 sm:space-y-4">
-                  {category.skills.map((skill, skillIndex) => (
-                    <div key={skill.name}>
-                      <div className="flex justify-between items-center mb-2">
-                        <span className="text-xs sm:text-sm font-medium text-gray-300 font-mono">{skill.name}</span>
-                        <span className={`text-xs sm:text-sm text-${category.color} font-mono`}>{skill.level}%</span>
-                      </div>
-                      <div className="w-full bg-gray-700 rounded-full h-1.5 sm:h-2 overflow-hidden">
-                        <motion.div
-                          initial={{ width: 0 }}
-                          whileInView={{ width: `${skill.level}%` }}
-                          transition={{ duration: 1.5, delay: skillIndex * 0.1 }}
-                          viewport={{ once: true }}
-                          className={`bg-${category.color} h-full rounded-full neon-glow relative`}
-                        >
-                          <div className={`absolute inset-0 bg-${category.color} opacity-50 animate-pulse`} />
-                        </motion.div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </motion.div>
-          ))}
-        </div>
+        ))}
       </div>
-    </section>
+    </Section>
   )
 }
