@@ -10,6 +10,9 @@ function Mugshot({ id, bg, light, children }: { id: string; bg: string; light: s
           <stop offset="0" stopColor={light} />
           <stop offset="1" stopColor={bg} />
         </radialGradient>
+        <pattern id={`${id}-hatch`} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(48)">
+          <path d="M0 0v5" stroke="#000" strokeOpacity="0.42" strokeWidth="1.6" />
+        </pattern>
       </defs>
       <rect width="200" height="200" fill={`url(#${id}-bg)`} />
       {/* Height chart */}
@@ -18,6 +21,8 @@ function Mugshot({ id, bg, light, children }: { id: string; bg: string; light: s
           <path key={y} d={`M0 ${y}H200`} />
         ))}
       </g>
+      {/* Pen strokes on the side away from the light */}
+      <path d="M200 40v160H60c60-8 116-70 140-160Z" fill={`url(#${id}-hatch)`} />
       {children}
     </svg>
   )

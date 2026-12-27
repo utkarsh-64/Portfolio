@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react"
 import { lampPosition } from "@/components/london-scene"
 import { Fluid, animateWhileVisible } from "@/lib/fluid"
 import { prefersReducedMotion } from "@/lib/motion"
+import { gust } from "@/lib/wind"
 
 /** Simulated London fog, drifting down the street. */
 export default function Fog() {
@@ -28,7 +29,7 @@ export default function Fog() {
 
     // Start with a bank of fog already in the street
     for (let i = 0; i < 26; i++) {
-      const thickness = 0.35 + Math.random() * 0.5
+      const thickness = 0.2 + Math.random() * 0.3
       fluid.splat(Math.random(), Math.random() * 0.42, (Math.random() - 0.3) * 60, (Math.random() - 0.5) * 24, [thickness, 0, 0], 0.02)
     }
     if (prefersReducedMotion()) {
@@ -48,7 +49,7 @@ export default function Fog() {
       if (time > nextPuff) {
         nextPuff = time + 0.22
         const y = Math.random() * 0.36
-        fluid.splat(Math.random() * 1.1 - 0.1, y, 50 + Math.random() * 70, Math.sin(time * 0.7 + y * 9) * 34, [0.2, 0, 0], 0.016)
+        fluid.splat(Math.random() * 1.1 - 0.1, y, 30 + gust(time) * 120 + Math.random() * 30, Math.sin(time * 0.7 + y * 9) * 34, [0.11, 0, 0], 0.016)
       }
       fluid.step(dt)
       fluid.render()
@@ -62,7 +63,7 @@ export default function Fog() {
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#8fa394]/35 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#8fa394]/15 to-transparent" />
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
     </div>
   )

@@ -165,6 +165,69 @@
   .cork:hover .board-lamp { opacity: 1; }
   .cork:has([data-file-open]) .board-lamp { display: none; }
 
+  /* Framed on the lamp where the screen is narrow, but never short of the right edge. */
+  .stage {
+    --width: max(100vw, calc(max(100svh, 600px) * 16 / 9));
+    --focus: 0.744;
+    width: var(--width);
+    left: max(calc(50% - var(--width) * var(--focus)), calc(100% - var(--width)));
+  }
+  @media (min-width: 1024px) { .stage { --focus: 0.5; } }
+
+  /* The opening scene stays put for this much extra scrolling while the camera draws back. */
+  .pullback { height: 175svh; min-height: calc(600px + 75svh); }
+
+  @media (prefers-reduced-motion: reduce) {
+    html:not([data-motion="on"]) .pullback { height: 100svh; min-height: 600px; }
+    html:not([data-motion="on"]) .camera { transform: none !important; opacity: 1 !important; visibility: visible !important; }
+    html:not([data-motion="on"]) :is(.wind-loose, .study) { display: none; }
+  }
+
+  /* The window the camera draws back through. The borders are the dark room around it. */
+  .study {
+    --side: 5vw;
+    --top: calc(3.5rem + 4svh);
+    --sill: 19svh;
+    position: absolute;
+    inset: 0;
+    border: solid theme("colors.night");
+    border-width: var(--top) var(--side) var(--sill);
+  }
+
+  .study-frame {
+    position: absolute;
+    inset: -4px;
+    border: solid;
+    border-width: 20px 20px 0;
+    border-color: #4a2d1b #2a180e #000 #5a3822;
+    box-shadow: inset 0 26px 34px -14px rgb(0 0 0 / 0.75), inset 24px 0 34px -18px rgb(0 0 0 / 0.7), inset -24px 0 34px -18px rgb(0 0 0 / 0.7);
+  }
+
+  .study-lattice { position: absolute; inset: 0 0 auto; height: 13%; border-bottom: 11px solid #3a2216; box-shadow: 0 7px 12px -4px rgb(0 0 0 / 0.7); }
+  .study-lattice span { position: absolute; top: 0; bottom: 0; width: 8px; margin-left: -4px; background: linear-gradient(90deg, #5a3822, #23140b); }
+
+  .study-curtain {
+    position: absolute;
+    top: -14px;
+    bottom: -6px;
+    width: clamp(2.5rem, 9.5%, 9rem);
+    background:
+      linear-gradient(90deg, rgb(6 8 8 / 0.75), transparent 75%, rgb(255 215 150 / 0.1)),
+      linear-gradient(transparent 60%, rgb(0 0 0 / 0.55)),
+      repeating-linear-gradient(90deg, #2a0c0c 0 3px, #6a1f1b 13px, #7d2a22 19px, #481513 27px, #2a0c0c 34px);
+    clip-path: polygon(0 0, 100% 0, 96% 18%, 84% 36%, 62% 52%, 34% 62%, 44% 70%, 54% 84%, 58% 100%, 0 100%);
+  }
+
+  .study-sill {
+    position: absolute;
+    inset: 100% calc(var(--side) * -0.35) auto;
+    height: calc(var(--sill) * 0.36);
+    background: linear-gradient(90deg, rgb(12 22 24 / 0.85), transparent 22% 78%, rgb(12 22 24 / 0.85)), linear-gradient(#7d5a38, #4a2d1b 16%, #2e1b10 60%, #140c07);
+    box-shadow: 0 22px 34px -8px rgb(0 0 0 / 0.8);
+  }
+
+  .study-things { position: absolute; right: 9%; bottom: 78%; width: clamp(11rem, 24vw, 23rem); overflow: visible; }
+
   /* The opening scene ends in solid night. This lets the lantern's light and wallpaper come up slowly
      below it, where they would otherwise start at a hard line. */
   .out-of-night { isolation: isolate; }
