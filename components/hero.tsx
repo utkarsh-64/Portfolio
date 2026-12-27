@@ -9,7 +9,7 @@ import Fog from "@/components/fog"
 import { BakerStreetWindow, Rooftops, Sky, Skyline, Stage, Street } from "@/components/london-scene"
 import River from "@/components/river"
 import StudyWindow from "@/components/study-window"
-import WindBlown, { Flag } from "@/components/wind-blown"
+import WindBlown from "@/components/wind-blown"
 import { links } from "@/lib/site"
 
 /** One plane of the scene. The nearer it is, the larger it starts out before the camera draws back. */
@@ -45,7 +45,6 @@ export default function Hero() {
         <Plane camera={camera} from={1.14}>
           <Stage>
             <Skyline />
-            <Flag />
             <River />
           </Stage>
         </Plane>
