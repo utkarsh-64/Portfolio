@@ -325,9 +325,21 @@ export default function ProjectArt({ title, id, align, className }: { title: str
           <stop stopColor={GAS} stopOpacity="0.5" />
           <stop offset="1" stopColor={GAS} stopOpacity="0" />
         </radialGradient>
+        <pattern id={`${id}-hatch`} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(48)">
+          <path d="M0 0v7" stroke="#000" strokeWidth="2.4" />
+        </pattern>
+        <radialGradient id={`${id}-fall`} gradientUnits="userSpaceOnUse" cx={scene.light[0]} cy={scene.light[1]} r="430">
+          <stop offset="0.42" stopColor="#fff" stopOpacity="0" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0.5" />
+        </radialGradient>
+        <mask id={`${id}-shade`} maskUnits="userSpaceOnUse" x="-1200" y="-200" width="2800" height="920">
+          <path d="M-1200-200H1600V720H-1200Z" fill={`url(#${id}-fall)`} />
+        </mask>
       </defs>
       <path d="M-1200-200H1600V720H-1200Z" fill={`url(#${id}-sky)`} />
       <circle cx={scene.light[0]} cy={scene.light[1]} r="230" fill={`url(#${id}-light)`} />
+      {/* Pen strokes where the light falls off */}
+      <path d="M-1200-200H1600V720H-1200Z" fill={`url(#${id}-hatch)`} mask={`url(#${id}-shade)`} />
       {scene.draw}
     </svg>
   )
