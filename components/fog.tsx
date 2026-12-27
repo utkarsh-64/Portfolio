@@ -49,7 +49,7 @@ export default function Fog() {
       if (time > nextPuff) {
         nextPuff = time + 0.22
         const y = Math.random() * 0.36
-        fluid.splat(Math.random() * 1.1 - 0.1, y, 30 + gust(time) * 120 + Math.random() * 30, Math.sin(time * 0.7 + y * 9) * 34, [0.11, 0, 0], 0.016)
+        fluid.splat(Math.random() * 1.1 - 0.1, y, 20 + gust(time) * 65 + Math.random() * 20, Math.sin(time * 0.4 + y * 9) * 22, [0.11, 0, 0], 0.016)
       }
       fluid.step(dt)
       fluid.render()

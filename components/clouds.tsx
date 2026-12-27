@@ -48,7 +48,7 @@ export default function Clouds() {
     const shader = canvas && Shader.create(canvas, SOURCE, window.innerWidth < 768 ? 0.3 : 0.36)
     if (!shader) return
     const start = Math.random() * 200
-    const draw = (time: number) => shader.draw({ t: time, w: carried(time) })
+    const draw = (time: number) => shader.draw({ t: time * 0.5, w: carried(time) })
     const onResize = () => {
       shader.resize()
       draw(start)

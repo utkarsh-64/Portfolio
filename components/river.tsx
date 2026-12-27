@@ -59,12 +59,12 @@ export default function River() {
     shader.picture(picture)
 
     const draw = (time: number) => {
-      const boat = 1000 - ((time * 7) % 1200)
+      const boat = 1000 - ((time * 5) % 1200)
       if (barge.current) {
-        const bob = Math.sin(time * 1.1) * 1.6
-        barge.current.style.transform = `translate(${((boat - 60) / 130) * 100}%, ${bob}%) rotate(${Math.sin(time * 0.9) * 0.9}deg)`
+        const bob = Math.sin(time * 0.7) * 1.6
+        barge.current.style.transform = `translate(${((boat - 60) / 130) * 100}%, ${bob}%) rotate(${Math.sin(time * 0.55) * 0.9}deg)`
       }
-      shader.draw({ t: time, w: carried(time), g: gust(time), boat })
+      shader.draw({ t: time * 0.6, w: carried(time), g: gust(time), boat })
     }
     const onResize = () => {
       shader.resize()
